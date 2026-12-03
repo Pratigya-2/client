@@ -10,6 +10,11 @@ import {
   createInitialFormState,
   validateRegistrationForm,
 } from '../src/utils/validation.js';
+import {
+  getStoredTheme,
+  resolveEffectiveTheme,
+  THEME_MODES,
+} from '../src/utils/theme.js';
 
 describe('Countdown utilities', () => {
   it('resolves fixed ISO target timestamp without resetting to 60 days on reload', () => {
@@ -88,5 +93,19 @@ describe('Registration form validation & payload builder', () => {
     assert.equal(payload.email, 'prakriti@example.edu.np');
     assert.equal(payload.paymentReference, '');
     assert.equal(payload.theme, undefined);
+  });
+});
+
+describe('Theme utilities', () => {
+  it('exposes light, dark, and system theme modes with safe default', () => {
+    assert.deepEqual(THEME_MODES, ['light', 'dark', 'system']);
+    assert.equal(getStoredTheme(), 'system');
+  });
+
+  it('resolves explicit light/dark and falls back to OS preference for system', () => {
+    assert.equal(resolveEffectiveTheme('light', 'dark'), 'light');
+    assert.equal(resolveEffectiveTheme('dark', 'light'), 'dark');
+    assert.equal(resolveEffectiveTheme('system', 'dark'), 'dark');
+    assert.equal(resolveEffectiveTheme('system', 'light'), 'light');
   });
 });

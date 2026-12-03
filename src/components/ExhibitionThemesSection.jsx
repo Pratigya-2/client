@@ -7,7 +7,7 @@ import ThemeCard from './ThemeCard.jsx';
  */
 export default function ExhibitionThemesSection() {
   return (
-    <section id="exhibition-themes" className="mx-auto max-w-[1200px] px-[5vw] py-20">
+    <section id="exhibition-themes" className="mx-auto max-w-[1200px] px-[5vw] py-14 sm:py-20">
       <SectionHeader
         title="PRATIGYA 2.0 – Exhibition Competition Themes"
         description="Select one theme for your project exhibition or model making entry."

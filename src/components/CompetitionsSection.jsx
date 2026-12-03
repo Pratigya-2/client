@@ -115,7 +115,7 @@ function CompetitionArtwork({ type }) {
  */
 export default function CompetitionsSection({ onRegister }) {
   return (
-    <section id="competitions" className="mx-auto max-w-[1200px] px-[5vw] py-20">
+    <section id="competitions" className="mx-auto max-w-[1200px] px-[5vw] py-14 sm:py-20">
       <SectionHeader
         title="Find your way to take part"
         description="Choose the format that best fits your idea, skills and interests. Participation is open to students from schools and colleges across Nepal; final team and eligibility rules will be published by the committee."
@@ -125,28 +125,28 @@ export default function CompetitionsSection({ onRegister }) {
         {COMPETITIONS.map((comp) => (
           <article
             key={comp.id}
-            className="rv group flex flex-col overflow-hidden rounded-3xl border border-[#e0e7ef] bg-white shadow-[0_8px_28px_rgba(24,49,78,0.045)] transition-all duration-300 hover:-translate-y-2 hover:border-[#b8d2dc] hover:shadow-[0_16px_36px_rgba(24,49,78,0.09)]"
+            className="rv group flex flex-col overflow-hidden rounded-3xl border border-[#e0e7ef] bg-white shadow-[0_8px_28px_rgba(24,49,78,0.045)] transition-all duration-300 hover:-translate-y-2 hover:border-[#b8d2dc] hover:shadow-[0_16px_36px_rgba(24,49,78,0.09)] dark:border-[#1f3463] dark:bg-[#08122e]/82 dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] dark:backdrop-blur-md dark:hover:border-[#38e1ff]/45 dark:hover:shadow-[0_22px_52px_rgba(20,80,255,0.28)]"
           >
-            <div className="overflow-hidden border-b border-[#e0e7ef]">
+            <div className="overflow-hidden border-b border-[#e0e7ef] dark:border-[#1f3463]">
               <CompetitionArtwork type={comp.artworkType} />
             </div>
 
-            <div className="flex flex-1 flex-col gap-3 p-6 sm:p-7">
-              <h4 className="font-display text-2xl font-bold text-[#203d5c]">
+            <div className="flex flex-1 flex-col gap-3 p-5 sm:p-7">
+              <h4 className="font-display text-xl font-bold text-[#203d5c] sm:text-2xl dark:text-[#eef4ff]">
                 {comp.title}
               </h4>
-              <p className="text-[0.95rem] leading-relaxed text-[#5d6e83]">
+              <p className="text-[0.94rem] leading-relaxed text-[#5d6e83] sm:text-[0.95rem] dark:text-[#93a7cf]">
                 {comp.description}
               </p>
 
-              <ul className="my-1 space-y-1.5 rounded-2xl border border-[#dce9e9] bg-[#f2f7f8] px-4 py-3.5 text-[0.85rem] text-[#3f5d69]">
+              <ul className="my-1 space-y-1.5 rounded-2xl border border-[#dce9e9] bg-[#f2f7f8] px-4 py-3.5 text-[0.84rem] text-[#3f5d69] sm:text-[0.85rem] dark:border-[#3b82ff]/25 dark:bg-[#3b82ff]/10 dark:text-[#c9dbff]">
                 {comp.bullets.map((bullet) => {
                   const [prefix, announcement] = bullet.split('To be announced');
                   return (
                     <li key={bullet}>
                       {prefix}
                       {announcement !== undefined && (
-                        <span className="font-semibold text-[#65798b]">
+                        <span className="font-semibold text-[#65798b] dark:text-[#38e1ff]">
                           To be announced
                         </span>
                       )}
@@ -158,7 +158,7 @@ export default function CompetitionsSection({ onRegister }) {
               <button
                 type="button"
                 onClick={() => onRegister(comp.id)}
-                className="btn-primary mt-auto w-full cursor-pointer rounded-full px-6 py-3.5 text-[0.95rem] font-bold text-white"
+                className="btn-primary mt-auto min-h-[48px] w-full cursor-pointer rounded-full px-6 py-3.5 text-[0.95rem] font-bold text-white"
               >
                 {comp.ctaLabel}
               </button>

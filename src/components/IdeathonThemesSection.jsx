@@ -7,7 +7,7 @@ import ThemeCard from './ThemeCard.jsx';
  */
 export default function IdeathonThemesSection() {
   return (
-    <section id="ideaverse-themes" className="mx-auto max-w-[1200px] px-[5vw] py-20">
+    <section id="ideaverse-themes" className="mx-auto max-w-[1200px] px-[5vw] py-14 sm:py-20">
       <SectionHeader
         title="Idea-verse 2026 · Ideathon Themes"
         description="Choose a theme and develop a practical idea that responds to a real-world challenge."
