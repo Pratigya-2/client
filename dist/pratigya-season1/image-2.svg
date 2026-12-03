@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1f44" />
+      <stop offset="100%" stop-color="#16607e" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#bg2)" />
+  <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="1">
+    <path d="M0 130 H800 M0 260 H800 M0 390 H800 M160 0 V520 M320 0 V520 M480 0 V520 M640 0 V520" />
+  </g>
+  <!-- Exhibition display panels -->
+  <rect x="110" y="95" width="240" height="190" rx="14" fill="#0a1833" stroke="#38e1ff" stroke-width="2.5" />
+  <path d="M140 225 L195 170 L245 200 L315 135" stroke="#38e1ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="315" cy="135" r="8" fill="#e6c57d" />
+  <rect x="395" y="75" width="295" height="230" rx="14" fill="#0a1833" stroke="#e6c57d" stroke-width="2.5" />
+  <rect x="425" y="110" width="235" height="22" rx="6" fill="#1e4d8c" />
+  <rect x="425" y="150" width="175" height="14" rx="5" fill="#38e1ff" fill-opacity="0.45" />
+  <rect x="425" y="180" width="210" height="14" rx="5" fill="#38e1ff" fill-opacity="0.3" />
+  <rect x="425" y="218" width="110" height="55" rx="8" fill="#16877f" fill-opacity="0.4" stroke="#38e1ff" />
+  <rect x="555" y="218" width="105" height="55" rx="8" fill="#174e91" fill-opacity="0.5" stroke="#e6c57d" />
+  <!-- Demo table -->
+  <rect x="85" y="345" width="630" height="32" rx="8" fill="#1a3e74" stroke="#7ab5ff" stroke-opacity="0.5" />
+  <rect x="145" y="377" width="30" height="100" fill="#09152e" />
+  <rect x="625" y="377" width="30" height="100" fill="#09152e" />
+</svg>

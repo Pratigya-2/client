@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d2148" />
+      <stop offset="100%" stop-color="#174e91" />
+    </linearGradient>
+    <linearGradient id="gold1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e6c57d" />
+      <stop offset="100%" stop-color="#b58b35" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg1)" />
+  <g stroke="#38e1ff" stroke-opacity="0.12" stroke-width="1">
+    <path d="M0 200 H800 M0 400 H800 M0 600 H800 M0 800 H800" />
+    <path d="M200 0 V1000 M400 0 V1000 M600 0 V1000" />
+  </g>
+  <!-- Stage backdrop & arch -->
+  <circle cx="400" cy="360" r="240" fill="#3b82ff" fill-opacity="0.14" />
+  <circle cx="400" cy="360" r="185" stroke="url(#gold1)" stroke-width="2" stroke-dasharray="10 8" opacity="0.65" />
+  <!-- Ceremonial Engineering Darpan Book Handover -->
+  <rect x="275" y="255" width="250" height="310" rx="16" fill="#0b1a38" stroke="url(#gold1)" stroke-width="4" />
+  <rect x="295" y="275" width="210" height="270" rx="10" fill="#132e63" stroke="#38e1ff" stroke-opacity="0.4" />
+  <text x="400" y="345" text-anchor="middle" fill="#e6c57d" font-family="sans-serif" font-size="20" font-weight="700" letter-spacing="3">SOES · FWU</text>
+  <text x="400" y="405" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="34" font-weight="800">ENGINEERING</text>
+  <text x="400" y="448" text-anchor="middle" fill="#38e1ff" font-family="sans-serif" font-size="30" font-weight="700">DARPAN</text>
+  <line x1="330" y1="485" x2="470" y2="485" stroke="#e6c57d" stroke-width="3" />
+  <text x="400" y="520" text-anchor="middle" fill="#93a7cf" font-family="sans-serif" font-size="16">PRATIGYA SEASON 1 · 2079</text>
+  <!-- Podium silhouettes -->
+  <rect x="190" y="655" width="420" height="28" rx="8" fill="#1d447f" stroke="#5da0ff" stroke-opacity="0.4" />
+  <rect x="240" y="683" width="320" height="170" rx="10" fill="#091632" stroke="#38e1ff" stroke-opacity="0.25" />
+  <text x="400" y="765" text-anchor="middle" fill="#e6c57d" font-family="sans-serif" font-size="18" font-weight="700" letter-spacing="4">OFFICIAL LAUNCH</text>
+</svg>

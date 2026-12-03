@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" fill="none">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#11274c" />
+      <stop offset="100%" stop-color="#16727a" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="520" fill="url(#bg4)" />
+  <!-- Radial Roads of Madan Chowk Civil Model -->
+  <g stroke="#2a517f" stroke-width="58">
+    <line x1="0" y1="260" x2="1200" y2="260" />
+    <line x1="600" y1="0" x2="600" y2="520" />
+    <line x1="220" y1="0" x2="980" y2="520" />
+    <line x1="980" y1="0" x2="220" y2="520" />
+  </g>
+  <g stroke="#e6c57d" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="14 10">
+    <line x1="0" y1="260" x2="1200" y2="260" />
+    <line x1="600" y1="0" x2="600" y2="520" />
+  </g>
+  <!-- Central Roundabout Plaza -->
+  <circle cx="600" cy="260" r="145" fill="#0d1e3b" stroke="#38e1ff" stroke-width="4" />
+  <circle cx="600" cy="260" r="105" fill="#153564" stroke="#e6c57d" stroke-width="3" />
+  <circle cx="600" cy="260" r="52" fill="#16877f" stroke="#ffffff" stroke-width="2" />
+  <circle cx="600" cy="260" r="16" fill="#e6c57d" />
+  <!-- Urban block models -->
+  <rect x="115" y="70" width="120" height="90" rx="10" fill="#0d2246" stroke="#38e1ff" stroke-opacity="0.6" />
+  <rect x="965" y="70" width="120" height="90" rx="10" fill="#0d2246" stroke="#38e1ff" stroke-opacity="0.6" />
+  <rect x="115" y="360" width="120" height="90" rx="10" fill="#0d2246" stroke="#e6c57d" stroke-opacity="0.6" />
+  <rect x="965" y="360" width="120" height="90" rx="10" fill="#0d2246" stroke="#e6c57d" stroke-opacity="0.6" />
+</svg>

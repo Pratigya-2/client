@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0e1e3f" />
+      <stop offset="100%" stop-color="#194a86" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#bg3)" />
+  <!-- PCB Circuit pattern -->
+  <g stroke="#38e1ff" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round">
+    <path d="M60 120 H210 L260 170 H350" />
+    <path d="M740 140 H590 L540 190 H450" />
+    <path d="M120 390 H260 L300 340 H360" />
+    <path d="M690 380 H550 L500 330 H440" />
+  </g>
+  <!-- Center microcontroller / robotics module -->
+  <rect x="305" y="155" width="190" height="190" rx="22" fill="#091632" stroke="#38e1ff" stroke-width="3" />
+  <rect x="342" y="192" width="116" height="116" rx="14" fill="#16427d" stroke="#e6c57d" stroke-width="2" />
+  <circle cx="400" cy="250" r="32" fill="#38e1ff" fill-opacity="0.22" stroke="#38e1ff" stroke-width="3" />
+  <circle cx="400" cy="250" r="10" fill="#e6c57d" />
+  <!-- Pins -->
+  <g fill="#e6c57d">
+    <rect x="335" y="135" width="12" height="20" rx="3" />
+    <rect x="370" y="135" width="12" height="20" rx="3" />
+    <rect x="415" y="135" width="12" height="20" rx="3" />
+    <rect x="450" y="135" width="12" height="20" rx="3" />
+    <rect x="335" y="345" width="12" height="20" rx="3" />
+    <rect x="370" y="345" width="12" height="20" rx="3" />
+    <rect x="415" y="345" width="12" height="20" rx="3" />
+    <rect x="450" y="345" width="12" height="20" rx="3" />
+  </g>
+</svg>

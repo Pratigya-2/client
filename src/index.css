@@ -1,0 +1,303 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   PRATIGYA 2.0 Design Tokens & Custom Theme (Tailwind CSS v4)
+   Preserves the crisp light academic/engineering palette from index.html:
+   #f4f7fb canvas, #174e91 deep blue, #16877f Himalayan teal, #b94a3b accent.
+   ========================================================================== */
+@theme {
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Manrope", system-ui, sans-serif;
+  --font-devanagari: "Noto Sans Devanagari", "Manrope", system-ui, sans-serif;
+
+  --color-canvas: #f4f7fb;
+  --color-ink: #172b46;
+  --color-muted: #5d6e83;
+  --color-brand-blue: #174e91;
+  --color-brand-teal: #16877f;
+  --color-brand-crimson: #b94a3b;
+  --color-brand-gold: #b58b35;
+  --color-footer-navy: #172d47;
+  --color-line: #dce5ef;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 94px;
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-teal);
+    outline-offset: 3px;
+  }
+}
+
+/* ==========================================================================
+   Ambient Background, Keyframes & 3D Isometric Engineering Stack
+   ========================================================================== */
+.page-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(ellipse at 82% 4%, rgba(27, 105, 173, 0.09), transparent 36%),
+    linear-gradient(180deg, #f9fbfe 0%, #f2f6fa 100%);
+}
+
+@keyframes lift-layer {
+  50% {
+    transform: translateZ(calc(var(--z) + 28px));
+  }
+}
+
+@keyframes trace-circuit {
+  to {
+    stroke-dashoffset: -500;
+  }
+}
+
+@keyframes float-item {
+  50% {
+    transform: translateY(-20px) rotate(8deg);
+  }
+}
+
+@keyframes spin-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+
+.hero-stagger > * {
+  animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hero-stagger > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.hero-stagger > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.hero-stagger > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+.hero-stagger > :nth-child(5) {
+  animation-delay: 0.32s;
+}
+.hero-stagger > :nth-child(6) {
+  animation-delay: 0.4s;
+}
+
+/* 3D Isometric Stack in Hero */
+.iso-scene {
+  perspective: 1300px;
+}
+
+.iso-stack {
+  position: relative;
+  width: min(320px, 58vw);
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(58deg + var(--rx, 0deg))) rotateZ(calc(-38deg + var(--ry, 0deg)));
+  transition: transform 0.25s ease-out;
+}
+
+.iso-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  border: 1px solid rgba(37, 103, 145, 0.25);
+  background: linear-gradient(135deg, rgba(57, 136, 172, 0.12), rgba(22, 135, 127, 0.035));
+  box-shadow:
+    inset 0 0 36px rgba(37, 103, 145, 0.08),
+    0 12px 35px rgba(28, 71, 107, 0.08);
+  transform: translateZ(var(--z));
+  animation: lift-layer 7s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+.iso-layer-1 {
+  --z: 0px;
+  --d: 0s;
+  background-image:
+    linear-gradient(rgba(48, 108, 144, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(48, 108, 144, 0.12) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.iso-layer-2 {
+  --z: 70px;
+  --d: -1.5s;
+}
+
+.iso-layer-2 path {
+  fill: none;
+  stroke: #16877f;
+  stroke-width: 2;
+  stroke-dasharray: 50 450;
+  animation: trace-circuit 5s linear infinite;
+}
+
+.iso-layer-3 {
+  --z: 140px;
+  --d: -3s;
+  inset: 27%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #28699a, #174e91);
+  box-shadow:
+    0 12px 34px rgba(23, 78, 145, 0.24),
+    inset 0 0 20px rgba(255, 255, 255, 0.2);
+}
+
+/* Inline SVG artwork subtle motion */
+.svg-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin-ring 30s linear infinite;
+}
+
+.svg-float {
+  animation: float-item 7s ease-in-out infinite;
+}
+
+/* Scroll Reveal */
+.rv {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.rv.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Primary & Ghost Button Shimmer Accent */
+.btn-primary {
+  background: linear-gradient(110deg, #174e91, #176f83);
+  box-shadow:
+    0 5px 16px rgba(23, 78, 145, 0.17),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(23, 78, 145, 0.24);
+}
+
+/* Asymmetric Season 1 Gallery Masonry Layout */
+.gallery-masonry {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 230px;
+  grid-auto-flow: dense;
+  gap: 15px;
+}
+
+.gallery-tile:nth-child(1),
+.gallery-tile:nth-child(7) {
+  grid-row: span 2;
+}
+
+.gallery-tile:nth-child(4) {
+  grid-column: span 2;
+}
+
+@media (max-width: 850px) {
+  .gallery-masonry {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 210px;
+  }
+  .gallery-tile:nth-child(4) {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 550px) {
+  .gallery-masonry {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 160px;
+    gap: 9px;
+  }
+  .gallery-tile:nth-child(1),
+  .gallery-tile:nth-child(7) {
+    grid-row: span 2;
+  }
+}
+
+/* Giant subtle footer watermark matching original index.html */
+.footer-watermark::after {
+  content: "प्रतिज्ञा 2.0";
+  position: absolute;
+  left: 50%;
+  bottom: -0.26em;
+  transform: translateX(-50%);
+  font: 800 clamp(4.5rem, 20vw, 15.5rem) / 1 var(--font-devanagari);
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(120, 170, 255, 0.12);
+  pointer-events: none;
+}
+
+/* Smooth FAQ grid row collapse */
+.faq-answer-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s ease;
+}
+.faq-item[data-open="true"] .faq-answer-grid {
+  grid-template-rows: 1fr;
+}
+
+/* Respect user reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .rv,
+  .hero-stagger > * {
+    opacity: 1;
+    transform: none;
+  }
+}
