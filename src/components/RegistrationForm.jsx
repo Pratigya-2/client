@@ -11,8 +11,9 @@ import {
   validateRegistrationForm,
 } from '../utils/validation.js';
 
+// 16px (`text-base`) on mobile prevents iOS Safari auto-zoom on input focus
 const INPUT_BASE_CLASS =
-  'w-full rounded-xl border bg-white px-3.5 py-2.5 text-[0.95rem] font-medium text-[#203d5c] transition-colors focus:outline-none focus:ring-2 focus:ring-[#16877f]/30';
+  'w-full rounded-xl border bg-white px-3.5 py-2.5 text-base font-medium text-[#203d5c] transition-colors focus:outline-none focus:ring-2 focus:ring-[#16877f]/30 sm:text-[0.95rem] dark:bg-[#0c1a3e] dark:text-[#eef4ff] dark:placeholder:text-[#6f85b0] dark:focus:ring-[#38e1ff]/35';
 
 /**
  * Reusable field wrapper rendering label, input control, helper text, and validation error.
@@ -20,15 +21,22 @@ const INPUT_BASE_CLASS =
 function FormField({ label, error, help, full = false, children }) {
   return (
     <label
-      className={`flex flex-col gap-1.5 text-[0.88rem] font-bold text-[#29445f] ${
+      className={`flex flex-col gap-1.5 text-[0.88rem] font-bold text-[#29445f] dark:text-[#d5e3ff] ${
         full ? 'sm:col-span-2' : ''
       }`}
     >
       <span>{label}</span>
       {children}
-      {help && <span className="text-xs font-normal text-[#65798b]">{help}</span>}
+      {help && (
+        <span className="text-xs font-normal text-[#65798b] dark:text-[#93a7cf]">
+          {help}
+        </span>
+      )}
       {error && (
-        <span role="alert" className="text-xs font-semibold text-[#b94a3b]">
+        <span
+          role="alert"
+          className="text-xs font-semibold text-[#b94a3b] dark:text-[#ff8a80]"
+        >
           {error}
         </span>
       )}
@@ -154,14 +162,14 @@ export default function RegistrationForm({
   // --- Confirmation Success State ---
   if (confirmation) {
     return (
-      <div className="space-y-5 p-6 sm:p-7">
+      <div className="space-y-5 p-5 sm:p-7">
         <div
           role="status"
           aria-live="polite"
-          className="rounded-2xl border border-[#b8d9cb] bg-[#f0f8f3] p-5 text-[#1f5c3f]"
+          className="rounded-2xl border border-[#b8d9cb] bg-[#f0f8f3] p-5 text-[#1f5c3f] dark:border-[#1f6d5c] dark:bg-[#0b2b27] dark:text-[#b7f3e4]"
         >
           <div className="mb-2 flex items-center gap-2.5 text-lg font-extrabold">
-            <CheckCircle2 size={22} className="shrink-0 text-[#16877f]" />
+            <CheckCircle2 size={22} className="shrink-0 text-[#16877f] dark:text-[#38e1ff]" />
             Registration submitted for committee review
           </div>
           <p className="text-sm leading-relaxed">
@@ -169,20 +177,20 @@ export default function RegistrationForm({
             team <strong>{confirmation.teamName}</strong> has been saved. Please save your
             confirmation code below:
           </p>
-          <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#9fd0b9] bg-white px-4 py-2.5 font-mono text-base font-bold tracking-wider text-[#174e91]">
+          <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#9fd0b9] bg-white px-4 py-2.5 font-mono text-base font-bold tracking-wider text-[#174e91] dark:border-[#2a736a] dark:bg-[#071923] dark:text-[#38e1ff]">
             {confirmation.registrationCode}
           </div>
-          <p className="mt-3 text-xs text-[#3b6a54]">
+          <p className="mt-3 text-xs text-[#3b6a54] dark:text-[#8fd4c6]">
             A committee contact confirmation will be sent to{' '}
             <strong>{confirmation.email}</strong> once logistics are finalized.
           </p>
         </div>
 
-        <div className="flex flex-wrap justify-end gap-3">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={handleResetForAnother}
-            className="cursor-pointer rounded-full border border-[#cbd9e6] bg-white px-5 py-2.5 text-sm font-bold text-[#21486f] transition-colors hover:border-[#16877f]"
+            className="min-h-[46px] cursor-pointer rounded-full border border-[#cbd9e6] bg-white px-5 py-2.5 text-sm font-bold text-[#21486f] transition-colors hover:border-[#16877f] dark:border-[#2a457a] dark:bg-[#0c1b42] dark:text-[#dbe8ff] dark:hover:border-[#38e1ff]"
           >
             Submit another entry
           </button>
@@ -190,7 +198,7 @@ export default function RegistrationForm({
             <button
               type="button"
               onClick={onCancel}
-              className="btn-primary cursor-pointer rounded-full px-6 py-2.5 text-sm font-bold text-white"
+              className="btn-primary min-h-[46px] cursor-pointer rounded-full px-6 py-2.5 text-sm font-bold text-white"
             >
               Done
             </button>
@@ -203,7 +211,7 @@ export default function RegistrationForm({
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5 p-5 sm:p-7">
       {/* Competition Track Selector */}
-      <div className="rounded-2xl border border-[#e2e9f0] bg-[#f7fafc] p-1.5">
+      <div className="rounded-2xl border border-[#e2e9f0] bg-[#f7fafc] p-1.5 dark:border-[#1f3463] dark:bg-[#060f28]">
         <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {Object.entries(COMPETITION_LABELS).map(([key, label]) => {
             const active = formValues.competition === key;
@@ -212,10 +220,10 @@ export default function RegistrationForm({
                 key={key}
                 type="button"
                 onClick={() => handleTrackSwitch(key)}
-                className={`cursor-pointer rounded-xl px-4 py-2.5 text-left text-xs font-bold transition-all sm:text-sm ${
+                className={`min-h-[44px] cursor-pointer rounded-xl px-4 py-2.5 text-left text-xs font-bold transition-all sm:text-sm ${
                   active
-                    ? 'bg-[#174e91] text-white shadow-xs'
-                    : 'text-[#53677f] hover:bg-white hover:text-[#172b46]'
+                    ? 'bg-[#174e91] text-white shadow-xs dark:bg-[#2254d1] dark:text-white'
+                    : 'text-[#53677f] hover:bg-white hover:text-[#172b46] dark:text-[#93a7cf] dark:hover:bg-[#0e204a] dark:hover:text-white'
                 }`}
               >
                 {label}
@@ -229,7 +237,7 @@ export default function RegistrationForm({
       {submitError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-[#e7b4ae] bg-[#fdf2f0] px-4 py-3 text-sm font-semibold text-[#9f2d2d]"
+          className="flex items-start gap-2.5 rounded-xl border border-[#e7b4ae] bg-[#fdf2f0] px-4 py-3 text-sm font-semibold text-[#9f2d2d] dark:border-[#9e3a33] dark:bg-[#311215] dark:text-[#ffb4ab]"
         >
           <AlertTriangle size={18} className="mt-0.5 shrink-0" />
           <span>{submitError}</span>
@@ -248,7 +256,9 @@ export default function RegistrationForm({
             required
             placeholder="e.g. Aarav Bist"
             className={`${INPUT_BASE_CLASS} ${
-              fieldErrors.fullName ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+              fieldErrors.fullName
+                ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                : 'border-[#cbd9e6] dark:border-[#243d70]'
             }`}
           />
         </FormField>
@@ -264,7 +274,9 @@ export default function RegistrationForm({
             required
             placeholder="name@college.edu.np"
             className={`${INPUT_BASE_CLASS} ${
-              fieldErrors.email ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+              fieldErrors.email
+                ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                : 'border-[#cbd9e6] dark:border-[#243d70]'
             }`}
           />
         </FormField>
@@ -280,7 +292,9 @@ export default function RegistrationForm({
             required
             placeholder="+977 98XXXXXXXX"
             className={`${INPUT_BASE_CLASS} ${
-              fieldErrors.phone ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+              fieldErrors.phone
+                ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                : 'border-[#cbd9e6] dark:border-[#243d70]'
             }`}
           />
         </FormField>
@@ -295,7 +309,9 @@ export default function RegistrationForm({
             required
             placeholder="e.g. Far Western University"
             className={`${INPUT_BASE_CLASS} ${
-              fieldErrors.institution ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+              fieldErrors.institution
+                ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                : 'border-[#cbd9e6] dark:border-[#243d70]'
             }`}
           />
         </FormField>
@@ -307,7 +323,9 @@ export default function RegistrationForm({
             onChange={handleFieldChange}
             required
             className={`${INPUT_BASE_CLASS} ${
-              fieldErrors.educationLevel ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+              fieldErrors.educationLevel
+                ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                : 'border-[#cbd9e6] dark:border-[#243d70]'
             }`}
           >
             <option value="">Select your level</option>
@@ -328,7 +346,9 @@ export default function RegistrationForm({
             required
             placeholder="e.g. Mahendranagar, Kanchanpur"
             className={`${INPUT_BASE_CLASS} ${
-              fieldErrors.location ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+              fieldErrors.location
+                ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                : 'border-[#cbd9e6] dark:border-[#243d70]'
             }`}
           />
         </FormField>
@@ -342,7 +362,9 @@ export default function RegistrationForm({
             required
             placeholder="e.g. Himalayan Innovators"
             className={`${INPUT_BASE_CLASS} ${
-              fieldErrors.teamName ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+              fieldErrors.teamName
+                ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                : 'border-[#cbd9e6] dark:border-[#243d70]'
             }`}
           />
         </FormField>
@@ -361,7 +383,9 @@ export default function RegistrationForm({
             rows={3}
             placeholder="Enter one member name per line (optional)"
             className={`${INPUT_BASE_CLASS} min-h-[88px] resize-y ${
-              fieldErrors.teamMembers ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+              fieldErrors.teamMembers
+                ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                : 'border-[#cbd9e6] dark:border-[#243d70]'
             }`}
           />
         </FormField>
@@ -369,11 +393,11 @@ export default function RegistrationForm({
 
       {/* Dynamic Competition-Specific Fieldset */}
       {isExhibition ? (
-        <fieldset className="rounded-2xl border border-[#e2e9f0] p-4 sm:p-5">
-          <legend className="px-2 text-sm font-extrabold text-[#203d5c]">
+        <fieldset className="rounded-2xl border border-[#e2e9f0] p-4 sm:p-5 dark:border-[#1f3463]">
+          <legend className="px-2 text-sm font-extrabold text-[#203d5c] dark:text-[#eef4ff]">
             Project Exhibition / Model Making entry
           </legend>
-          <p className="mb-4 text-xs leading-relaxed text-[#53677f]">
+          <p className="mb-4 text-xs leading-relaxed text-[#53677f] dark:text-[#93a7cf]">
             Present a project, prototype or physical model that addresses a real need. Select an
             exhibition theme, explain the problem and how your entry works, and include a demo
             link if available. Team-size and display requirements will be announced by the
@@ -388,7 +412,9 @@ export default function RegistrationForm({
                 onChange={handleFieldChange}
                 required
                 className={`${INPUT_BASE_CLASS} ${
-                  fieldErrors.theme ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+                  fieldErrors.theme
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
                 }`}
               >
                 <option value="">Select a theme</option>
@@ -408,7 +434,9 @@ export default function RegistrationForm({
                 maxLength={160}
                 required
                 className={`${INPUT_BASE_CLASS} ${
-                  fieldErrors.projectTitle ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+                  fieldErrors.projectTitle
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
                 }`}
               />
             </FormField>
@@ -420,7 +448,9 @@ export default function RegistrationForm({
                 onChange={handleFieldChange}
                 required
                 className={`${INPUT_BASE_CLASS} ${
-                  fieldErrors.projectArea ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+                  fieldErrors.projectArea
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
                 }`}
               >
                 <option value="">Select an area</option>
@@ -442,7 +472,9 @@ export default function RegistrationForm({
                 required
                 placeholder="What problem does it address, and how does your project work?"
                 className={`${INPUT_BASE_CLASS} min-h-[100px] resize-y ${
-                  fieldErrors.projectSummary ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+                  fieldErrors.projectSummary
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
                 }`}
               />
             </FormField>
@@ -461,18 +493,20 @@ export default function RegistrationForm({
                 maxLength={500}
                 placeholder="https://"
                 className={`${INPUT_BASE_CLASS} ${
-                  fieldErrors.demoUrl ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+                  fieldErrors.demoUrl
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
                 }`}
               />
             </FormField>
           </div>
         </fieldset>
       ) : (
-        <fieldset className="rounded-2xl border border-[#e2e9f0] p-4 sm:p-5">
-          <legend className="px-2 text-sm font-extrabold text-[#203d5c]">
+        <fieldset className="rounded-2xl border border-[#e2e9f0] p-4 sm:p-5 dark:border-[#1f3463]">
+          <legend className="px-2 text-sm font-extrabold text-[#203d5c] dark:text-[#eef4ff]">
             Idea-verse 2026 ideathon entry
           </legend>
-          <p className="mb-4 text-xs leading-relaxed text-[#53677f]">
+          <p className="mb-4 text-xs leading-relaxed text-[#53677f] dark:text-[#93a7cf]">
             Choose one of the four ideathon themes, describe the real-world problem and who it
             affects, then outline your proposed solution and the tools or technologies you may
             use. Prepare to pitch the idea; team-size and presentation rules will be announced
@@ -487,7 +521,9 @@ export default function RegistrationForm({
                 onChange={handleFieldChange}
                 required
                 className={`${INPUT_BASE_CLASS} ${
-                  fieldErrors.preferredTheme ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+                  fieldErrors.preferredTheme
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
                 }`}
               >
                 <option value="">Select a theme</option>
@@ -512,7 +548,9 @@ export default function RegistrationForm({
                 required
                 placeholder="Describe the problem and who it affects."
                 className={`${INPUT_BASE_CLASS} min-h-[100px] resize-y ${
-                  fieldErrors.problemStatement ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+                  fieldErrors.problemStatement
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
                 }`}
               />
             </FormField>
@@ -530,7 +568,9 @@ export default function RegistrationForm({
                 required
                 placeholder="For example: web, mobile, IoT, machine learning, or hardware."
                 className={`${INPUT_BASE_CLASS} min-h-[88px] resize-y ${
-                  fieldErrors.techStack ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+                  fieldErrors.techStack
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
                 }`}
               />
             </FormField>
@@ -539,14 +579,16 @@ export default function RegistrationForm({
       )}
 
       {/* Payment Section */}
-      <fieldset className="rounded-2xl border border-[#e2e9f0] p-4 sm:p-5">
-        <legend className="px-2 text-sm font-extrabold text-[#203d5c]">
+      <fieldset className="rounded-2xl border border-[#e2e9f0] p-4 sm:p-5 dark:border-[#1f3463]">
+        <legend className="px-2 text-sm font-extrabold text-[#203d5c] dark:text-[#eef4ff]">
           Registration payment
         </legend>
-        <p className="mb-4 text-xs leading-relaxed text-[#53677f]">
-          <strong className="text-[#203d5c]">Registration fee: NPR 2,000.</strong> Cash, bank
-          transfer and mobile wallet are available. Bank/wallet payment details and the QR code
-          will be shared shortly; please do not pay to unverified accounts.
+        <p className="mb-4 text-xs leading-relaxed text-[#53677f] dark:text-[#93a7cf]">
+          <strong className="text-[#203d5c] dark:text-white">
+            Registration fee: NPR 2,000.
+          </strong>{' '}
+          Cash, bank transfer and mobile wallet are available. Bank/wallet payment details and
+          the QR code will be shared shortly; please do not pay to unverified accounts.
         </p>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -557,7 +599,9 @@ export default function RegistrationForm({
               onChange={handleFieldChange}
               required
               className={`${INPUT_BASE_CLASS} ${
-                fieldErrors.paymentMethod ? 'border-[#b94a3b]' : 'border-[#cbd9e6]'
+                fieldErrors.paymentMethod
+                  ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                  : 'border-[#cbd9e6] dark:border-[#243d70]'
               }`}
             >
               <option value="">Select a payment method</option>
@@ -582,7 +626,7 @@ export default function RegistrationForm({
                 onChange={handleFieldChange}
                 maxLength={120}
                 placeholder="Enter the reference if you have already paid"
-                className={`${INPUT_BASE_CLASS} border-[#cbd9e6]`}
+                className={`${INPUT_BASE_CLASS} border-[#cbd9e6] dark:border-[#243d70]`}
               />
             </FormField>
           )}
@@ -591,13 +635,13 @@ export default function RegistrationForm({
 
       {/* Consent Checkbox */}
       <div>
-        <label className="flex cursor-pointer items-start gap-2.5 text-[0.85rem] text-[#53677f]">
+        <label className="flex cursor-pointer items-start gap-2.5 text-[0.85rem] text-[#53677f] dark:text-[#c9dbff]">
           <input
             type="checkbox"
             name="consent"
             checked={formValues.consent}
             onChange={handleFieldChange}
-            className="mt-1 h-4 w-4 accent-[#176f83]"
+            className="mt-1 h-4 w-4 shrink-0 accent-[#176f83] dark:accent-[#38e1ff]"
           />
           <span>
             I agree that the organizing committee may use these details to review and contact me
@@ -605,20 +649,23 @@ export default function RegistrationForm({
           </span>
         </label>
         {fieldErrors.consent && (
-          <p role="alert" className="mt-1 text-xs font-semibold text-[#b94a3b]">
+          <p
+            role="alert"
+            className="mt-1 text-xs font-semibold text-[#b94a3b] dark:text-[#ff8a80]"
+          >
             {fieldErrors.consent}
           </p>
         )}
       </div>
 
       {/* Form Action Buttons */}
-      <div className="flex flex-wrap justify-end gap-3 pt-1">
+      <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
             disabled={isSubmitting}
-            className="cursor-pointer rounded-full border border-[#cbd9e6] bg-white px-6 py-3 text-sm font-bold text-[#21486f] transition-colors hover:border-[#16877f] disabled:opacity-50"
+            className="min-h-[46px] cursor-pointer rounded-full border border-[#cbd9e6] bg-white px-6 py-3 text-sm font-bold text-[#21486f] transition-colors hover:border-[#16877f] disabled:opacity-50 dark:border-[#2a457a] dark:bg-[#0c1b42] dark:text-[#dbe8ff] dark:hover:border-[#38e1ff]"
           >
             Cancel
           </button>
@@ -626,7 +673,7 @@ export default function RegistrationForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="btn-primary inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-70"
+          className="btn-primary inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSubmitting && <Loader2 size={16} className="animate-spin" />}
           {isSubmitting ? 'Submitting…' : 'Submit registration'}

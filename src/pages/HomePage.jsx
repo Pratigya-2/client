@@ -23,17 +23,29 @@ import Footer from '../components/Footer.jsx';
  * Three-Phase Programme -> Schedule -> Reach -> Guidelines -> Registration ->
  * Season 1 Gallery -> Sponsors -> FAQ -> Organizing Committee Contact -> Footer.
  */
-export default function HomePage({ isScrolled, scrollProgress, onOpenRegistration }) {
+export default function HomePage({
+  isScrolled,
+  scrollProgress,
+  onOpenRegistration,
+  theme,
+  systemTheme,
+  onChangeTheme,
+}) {
   return (
     <>
       {/* Fixed top scroll-progress bar */}
       <div
         aria-hidden="true"
-        className="fixed top-0 left-0 z-50 h-0.5 w-full origin-left bg-gradient-to-r from-[#174e91] to-[#16877f]"
+        className="fixed top-0 left-0 z-50 h-0.5 w-full origin-left bg-gradient-to-r from-[#174e91] to-[#16877f] dark:from-[#3b82ff] dark:to-[#38e1ff]"
         style={{ transform: `scaleX(${scrollProgress})` }}
       />
 
-      <Navbar isScrolled={isScrolled} />
+      <Navbar
+        isScrolled={isScrolled}
+        theme={theme}
+        systemTheme={systemTheme}
+        onChangeTheme={onChangeTheme}
+      />
 
       <main>
         <Hero />
