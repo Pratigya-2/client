@@ -9,7 +9,7 @@ const PHONE_CHAR_REGEX = /^[+\d\s()-]{7,32}$/;
 /**
  * Creates a clean initial state object for the registration form.
  *
- * @param {'exhibition'|'hackathon'} [competition='exhibition']
+ * @param {'exhibition'|'hackathon'|'robotics'} [competition='exhibition']
  */
 export function createInitialFormState(competition = 'exhibition') {
   return {
@@ -32,6 +32,11 @@ export function createInitialFormState(competition = 'exhibition') {
     preferredTheme: '',
     problemStatement: '',
     techStack: '',
+    // Robotics-specific fields
+    roboticsTheme: '',
+    robotName: '',
+    roboticsCategory: '',
+    robotSummary: '',
     // Payment & Consent
     paymentMethod: '',
     paymentReference: '',
@@ -137,6 +142,22 @@ export function validateRegistrationForm(values) {
     if (!values.techStack.trim()) {
       errors.techStack = 'Please list your planned tools or technologies.';
     }
+  } else if (values.competition === 'robotics') {
+    if (!values.roboticsTheme) {
+      errors.roboticsTheme = 'Please select a Robotics competition theme.';
+    }
+    if (!values.robotName.trim()) {
+      errors.robotName = 'Bot or system name is required.';
+    }
+    if (!values.roboticsCategory) {
+      errors.roboticsCategory = 'Please select your robotics category.';
+    }
+    if (!values.robotSummary.trim()) {
+      errors.robotSummary = 'Robot specifications and design summary are required.';
+    }
+    if (values.demoUrl.trim() && !isValidHttpUrl(values.demoUrl)) {
+      errors.demoUrl = 'Demo link must be a valid http:// or https:// URL.';
+    }
   }
 
   if (!values.paymentMethod) {
@@ -155,8 +176,31 @@ export function validateRegistrationForm(values) {
  */
 export function buildRegistrationPayload(values) {
   const isExhibition = values.competition === 'exhibition';
+  const isHackathon = values.competition === 'hackathon';
   const isDigitalPayment =
     values.paymentMethod === 'bank_transfer' || values.paymentMethod === 'mobile_wallet';
+
+  const trackFields = isExhibition
+    ? {
+        theme: values.theme,
+        projectTitle: values.projectTitle.trim(),
+        projectArea: values.projectArea,
+        projectSummary: values.projectSummary.trim(),
+        demoUrl: values.demoUrl.trim(),
+      }
+    : isHackathon
+      ? {
+          preferredTheme: values.preferredTheme,
+          problemStatement: values.problemStatement.trim(),
+          techStack: values.techStack.trim(),
+        }
+      : {
+          roboticsTheme: values.roboticsTheme,
+          robotName: values.robotName.trim(),
+          roboticsCategory: values.roboticsCategory,
+          robotSummary: values.robotSummary.trim(),
+          demoUrl: values.demoUrl.trim(),
+        };
 
   return {
     competition: values.competition,
@@ -168,19 +212,7 @@ export function buildRegistrationPayload(values) {
     location: values.location.trim(),
     teamName: values.teamName.trim(),
     teamMembers: values.teamMembers,
-    ...(isExhibition
-      ? {
-          theme: values.theme,
-          projectTitle: values.projectTitle.trim(),
-          projectArea: values.projectArea,
-          projectSummary: values.projectSummary.trim(),
-          demoUrl: values.demoUrl.trim(),
-        }
-      : {
-          preferredTheme: values.preferredTheme,
-          problemStatement: values.problemStatement.trim(),
-          techStack: values.techStack.trim(),
-        }),
+    ...trackFields,
     paymentMethod: values.paymentMethod,
     paymentReference: isDigitalPayment ? values.paymentReference.trim() : '',
     consent: Boolean(values.consent),

@@ -76,6 +76,8 @@ export default function RegistrationForm({
   }, [initialCompetition]);
 
   const isExhibition = formValues.competition === 'exhibition';
+  const isHackathon = formValues.competition === 'hackathon';
+  const isRobotics = formValues.competition === 'robotics';
   const showPaymentReference =
     formValues.paymentMethod === 'bank_transfer' ||
     formValues.paymentMethod === 'mobile_wallet';
@@ -212,7 +214,7 @@ export default function RegistrationForm({
     <form onSubmit={handleSubmit} noValidate className="space-y-5 p-5 sm:p-7">
       {/* Competition Track Selector */}
       <div className="rounded-2xl border border-[#e2e9f0] bg-[#f7fafc] p-1.5 dark:border-[#1f3463] dark:bg-[#060f28]">
-        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
           {Object.entries(COMPETITION_LABELS).map(([key, label]) => {
             const active = formValues.competition === key;
             return (
@@ -501,7 +503,7 @@ export default function RegistrationForm({
             </FormField>
           </div>
         </fieldset>
-      ) : (
+      ) : isHackathon ? (
         <fieldset className="rounded-2xl border border-[#e2e9f0] p-4 sm:p-5 dark:border-[#1f3463]">
           <legend className="px-2 text-sm font-extrabold text-[#203d5c] dark:text-[#eef4ff]">
             Idea-verse 2026 ideathon entry
@@ -569,6 +571,119 @@ export default function RegistrationForm({
                 placeholder="For example: web, mobile, IoT, machine learning, or hardware."
                 className={`${INPUT_BASE_CLASS} min-h-[88px] resize-y ${
                   fieldErrors.techStack
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                }`}
+              />
+            </FormField>
+          </div>
+        </fieldset>
+      ) : (
+        <fieldset className="rounded-2xl border border-[#e2e9f0] p-4 sm:p-5 dark:border-[#1f3463]">
+          <legend className="px-2 text-sm font-extrabold text-[#203d5c] dark:text-[#eef4ff]">
+            Robotics competition entry
+          </legend>
+          <p className="mb-4 text-xs leading-relaxed text-[#53677f] dark:text-[#93a7cf]">
+            Select a robotics theme and category, name your robot or autonomous system, and
+            outline its mechanical build, sensors, and control electronics. Arena dimensions and
+            technical inspection rules will be announced by the committee.
+          </p>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField label="Robotics theme *" error={fieldErrors.roboticsTheme} full>
+              <select
+                name="roboticsTheme"
+                value={formValues.roboticsTheme}
+                onChange={handleFieldChange}
+                required
+                className={`${INPUT_BASE_CLASS} ${
+                  fieldErrors.roboticsTheme
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                }`}
+              >
+                <option value="">Select a theme</option>
+                {REGISTRATION_OPTIONS.roboticsThemes.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+
+            <FormField label="Bot / system name *" error={fieldErrors.robotName}>
+              <input
+                name="robotName"
+                value={formValues.robotName}
+                onChange={handleFieldChange}
+                maxLength={160}
+                required
+                placeholder="e.g. Pulse-X Autonomous"
+                className={`${INPUT_BASE_CLASS} ${
+                  fieldErrors.robotName
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                }`}
+              />
+            </FormField>
+
+            <FormField label="Robotics category *" error={fieldErrors.roboticsCategory}>
+              <select
+                name="roboticsCategory"
+                value={formValues.roboticsCategory}
+                onChange={handleFieldChange}
+                required
+                className={`${INPUT_BASE_CLASS} ${
+                  fieldErrors.roboticsCategory
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                }`}
+              >
+                <option value="">Select a category</option>
+                {REGISTRATION_OPTIONS.roboticsCategories.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+
+            <FormField
+              label="Robot specs & design summary *"
+              error={fieldErrors.robotSummary}
+              full
+            >
+              <textarea
+                name="robotSummary"
+                value={formValues.robotSummary}
+                onChange={handleFieldChange}
+                maxLength={3000}
+                rows={4}
+                required
+                placeholder="Describe microcontroller, sensors, actuators, power source, and arena strategy."
+                className={`${INPUT_BASE_CLASS} min-h-[100px] resize-y ${
+                  fieldErrors.robotSummary
+                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
+                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                }`}
+              />
+            </FormField>
+
+            <FormField
+              label="Test video or repository link"
+              error={fieldErrors.demoUrl}
+              help="Optional; use an http:// or https:// link."
+              full
+            >
+              <input
+                name="demoUrl"
+                type="url"
+                value={formValues.demoUrl}
+                onChange={handleFieldChange}
+                maxLength={500}
+                placeholder="https://"
+                className={`${INPUT_BASE_CLASS} ${
+                  fieldErrors.demoUrl
                     ? 'border-[#b94a3b] dark:border-[#ff8a80]'
                     : 'border-[#cbd9e6] dark:border-[#243d70]'
                 }`}

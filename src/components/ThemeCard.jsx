@@ -1,10 +1,16 @@
+import TiltCard from './TiltCard.jsx';
+
 /**
- * Reusable theme card component shared across Exhibition Competition Themes
- * and Idea-verse 2026 Ideathon Themes to keep styling consistent and DRY.
+ * Reusable theme card component shared across Exhibition Competition Themes,
+ * Idea-verse 2026 Ideathon Themes, and Robotics Competition Themes.
  */
 export default function ThemeCard({ title, subtitle, description, topics }) {
   return (
-    <article className="rv flex flex-col rounded-3xl border border-[#e0e7ef] bg-white p-5 shadow-[0_8px_28px_rgba(24,49,78,0.045)] transition-all duration-300 hover:-translate-y-2 hover:border-[#b8d2dc] hover:shadow-[0_16px_36px_rgba(24,49,78,0.09)] sm:p-7 dark:border-[#1f3463] dark:bg-[#08122e]/82 dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] dark:backdrop-blur-md dark:hover:border-[#38e1ff]/45 dark:hover:shadow-[0_22px_52px_rgba(20,80,255,0.28)]">
+    <TiltCard
+      as="article"
+      maxTilt={4}
+      className="rv flex flex-col rounded-3xl border border-[#e0e7ef] bg-white p-5 shadow-[0_8px_28px_rgba(24,49,78,0.045)] hover:border-[#b8d2dc] hover:shadow-[0_16px_36px_rgba(24,49,78,0.09)] sm:p-7 dark:border-[#1f3463] dark:bg-[#08122e]/82 dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] dark:backdrop-blur-md dark:hover:border-[#38e1ff]/45 dark:hover:shadow-[0_22px_52px_rgba(20,80,255,0.28)]"
+    >
       <div className="flex flex-1 flex-col gap-3">
         <h4 className="font-display text-lg font-bold leading-snug text-[#203d5c] sm:text-xl dark:text-[#eef4ff]">
           {title}
@@ -22,6 +28,6 @@ export default function ThemeCard({ title, subtitle, description, topics }) {
           ))}
         </ul>
       </div>
-    </article>
+    </TiltCard>
   );
 }

@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 
 /**
  * Manages global scroll progress indicator, scrolled navbar state, and
- * staggered IntersectionObserver scroll-reveal animations for `.rv` elements.
+ * staggered IntersectionObserver scroll-reveal animations for `.rv` elements
+ * across multi-page route transitions.
+ *
+ * @param {string} [routeKey=''] - Current route pathname to re-run reveal observer on page change.
  */
-export function useScrollReveal() {
+export function useScrollReveal(routeKey = '') {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -18,8 +21,12 @@ export function useScrollReveal() {
 
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [routeKey]);
 
   useEffect(() => {
     const elements = Array.from(document.querySelectorAll('.rv'));
@@ -39,16 +46,33 @@ export function useScrollReveal() {
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
     );
 
     elements.forEach((el, index) => {
-      el.style.transitionDelay = `${(index % 3) * 90}ms`;
-      observer.observe(el);
+      if (!el.classList.contains('in')) {
+        el.style.transitionDelay = `${(index % 3) * 75}ms`;
+        observer.observe(el);
+      }
     });
 
-    return () => observer.disconnect();
-  }, []);
+    // Safety fallback: reveal elements already visible on initial route mount
+    const rafId = window.requestAnimationFrame(() => {
+      const viewportHeight = window.innerHeight || 800;
+      elements.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < viewportHeight * 0.96) {
+          el.classList.add('in');
+          observer.unobserve(el);
+        }
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [routeKey]);
 
   return { scrollProgress, isScrolled };
 }
