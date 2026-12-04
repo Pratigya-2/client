@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS } from '../data/festData.js';
 import ThemeToggle from './ThemeToggle.jsx';
 
 /**
- * Floating pill navigation bar supporting both PC desktop navigation
- * and a touch-friendly mobile/tablet drawer with Light/Dark/System theme controls.
+ * Floating pill navigation bar supporting multi-page React Router navigation,
+ * desktop active route pills, and a touch-friendly mobile/tablet drawer
+ * with Light/Dark/System theme controls.
  */
 export default function Navbar({ isScrolled, theme, systemTheme, onChangeTheme }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -42,7 +44,7 @@ export default function Navbar({ isScrolled, theme, systemTheme, onChangeTheme }
         <div
           aria-hidden="true"
           onClick={closeMenu}
-          className="fixed inset-0 z-30 bg-[#0f233a]/30 backdrop-blur-[2px] xl:hidden dark:bg-black/55"
+          className="fixed inset-0 z-30 bg-[#0f233a]/30 backdrop-blur-[2px] lg:hidden dark:bg-black/55"
         />
       )}
 
@@ -54,45 +56,59 @@ export default function Navbar({ isScrolled, theme, systemTheme, onChangeTheme }
             : 'border-[#dbe4ed] bg-white/95 shadow-[0_6px_24px_rgba(24,49,78,0.08)] dark:border-[#243d70]/80 dark:bg-[#060e26]/70 dark:shadow-[0_10px_34px_rgba(0,0,0,0.35)]'
         }`}
       >
-        <a
-          href="#top"
-          className="shrink-0 bg-gradient-to-r from-[#173e70] to-[#16877f] bg-clip-text text-lg font-extrabold text-transparent sm:text-xl dark:from-white dark:to-[#38e1ff]"
-          style={{ fontFamily: 'var(--font-devanagari)' }}
+        <Link
+          to="/"
+          className="flex shrink-0 items-center gap-2"
           onClick={closeMenu}
         >
-          प्रतिज्ञा 2.0
-        </a>
+          <span
+            className="bg-gradient-to-r from-[#173e70] to-[#16877f] bg-clip-text text-lg font-extrabold text-transparent sm:text-xl dark:from-white dark:to-[#38e1ff]"
+            style={{ fontFamily: 'var(--font-devanagari)' }}
+          >
+            प्रतिज्ञा 2.0
+          </span>
+          <span className="hidden rounded-full border border-[#dce5ef] bg-[#f4f7fb] px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#174e91] sm:inline-block dark:border-[#243d70] dark:bg-[#0b193d] dark:text-[#38e1ff]">
+            FWU
+          </span>
+        </Link>
 
-        {/* Full Desktop Navigation (xl: 1280px+) */}
-        <div className="hidden items-center gap-3 xl:flex">
+        {/* Full Desktop Navigation (lg: 1024px+) */}
+        <div className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="whitespace-nowrap text-[0.83rem] font-medium text-[#53677f] transition-colors hover:text-[#172b46] dark:text-[#93a7cf] dark:hover:text-white"
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.to === '/'}
+              className={({ isActive }) =>
+                `rounded-full px-3.5 py-1.5 text-[0.84rem] font-semibold whitespace-nowrap transition-all ${
+                  isActive
+                    ? 'bg-[#edf4f8] text-[#174e91] dark:bg-[#132b61] dark:text-[#38e1ff]'
+                    : 'text-[#53677f] hover:bg-[#f4f7fb] hover:text-[#172b46] dark:text-[#93a7cf] dark:hover:bg-[#0d1d46] dark:hover:text-white'
+                }`
+              }
             >
               {link.label}
-            </a>
+            </NavLink>
           ))}
 
-          <div className="ml-1 flex items-center gap-2">
+          <div className="ml-2 flex items-center gap-2">
             <ThemeToggle
               theme={theme}
               systemTheme={systemTheme}
               onChangeTheme={onChangeTheme}
               variant="dropdown"
             />
-            <a
-              href="#register"
+            <Link
+              to="/register"
               className="btn-primary inline-flex shrink-0 items-center justify-center rounded-full px-4 py-2 text-[0.83rem] font-bold whitespace-nowrap text-white"
             >
-              Registration details
-            </a>
+              Register now
+            </Link>
           </div>
         </div>
 
-        {/* Mobile & Tablet Action Cluster (< 1280px) */}
-        <div className="flex items-center gap-2 xl:hidden">
+        {/* Mobile & Tablet Action Cluster (< 1024px) */}
+        <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle
             theme={theme}
             systemTheme={systemTheme}
@@ -112,17 +128,24 @@ export default function Navbar({ isScrolled, theme, systemTheme, onChangeTheme }
 
         {/* Scrollable Mobile & Tablet Dropdown Drawer */}
         {menuOpen && (
-          <div className="absolute top-[calc(100%+10px)] right-0 flex max-h-[calc(100svh-90px)] w-full flex-col gap-4 overflow-y-auto rounded-3xl border border-[#dce5ef] bg-white p-4 shadow-[0_18px_48px_rgba(24,49,78,0.18)] sm:w-[min(440px,calc(100vw-28px))] sm:p-5 xl:hidden dark:border-[#28457d] dark:bg-[#06112e] dark:shadow-[0_22px_60px_rgba(0,0,0,0.72)]">
+          <div className="absolute top-[calc(100%+10px)] right-0 flex max-h-[calc(100svh-90px)] w-full flex-col gap-4 overflow-y-auto rounded-3xl border border-[#dce5ef] bg-white p-4 shadow-[0_18px_48px_rgba(24,49,78,0.18)] sm:w-[min(440px,calc(100vw-28px))] sm:p-5 lg:hidden dark:border-[#28457d] dark:bg-[#06112e] dark:shadow-[0_22px_60px_rgba(0,0,0,0.72)]">
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {NAV_LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.to === '/'}
                   onClick={closeMenu}
-                  className="flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-sm font-semibold text-[#29445f] transition-colors hover:bg-[#f4f7fb] dark:text-[#d5e3ff] dark:hover:bg-[#0e204a]"
+                  className={({ isActive }) =>
+                    `flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
+                      isActive
+                        ? 'bg-[#edf4f8] text-[#174e91] dark:bg-[#132b61] dark:text-[#38e1ff]'
+                        : 'text-[#29445f] hover:bg-[#f4f7fb] dark:text-[#d5e3ff] dark:hover:bg-[#0e204a]'
+                    }`
+                  }
                 >
                   {link.label}
-                </a>
+                </NavLink>
               ))}
             </div>
 
@@ -138,13 +161,13 @@ export default function Navbar({ isScrolled, theme, systemTheme, onChangeTheme }
               />
             </div>
 
-            <a
-              href="#register"
+            <Link
+              to="/register"
               onClick={closeMenu}
               className="btn-primary inline-flex min-h-[46px] items-center justify-center rounded-full px-5 py-3 text-sm font-bold text-white"
             >
-              Registration details
-            </a>
+              Register now
+            </Link>
           </div>
         )}
       </nav>

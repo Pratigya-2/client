@@ -5,16 +5,12 @@
  */
 
 export const NAV_LINKS = [
-  { label: 'Countdown', href: '#countdown' },
-  { label: 'Competitions', href: '#competitions' },
-  { label: 'Ideathon themes', href: '#ideaverse-themes' },
-  { label: 'Programme', href: '#program' },
-  { label: 'Benefits', href: '#benefits' },
-  { label: 'Schedule', href: '#program-schedule' },
-  { label: 'About', href: '#about' },
-  { label: 'Gallery', href: '#gallery' },
-  { label: 'Sponsors', href: '#sponsors' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', to: '/' },
+  { label: 'Competitions', to: '/competitions' },
+  { label: 'Programme', to: '/programme' },
+  { label: 'Gallery', to: '/gallery' },
+  { label: 'Sponsors', to: '/sponsors' },
+  { label: 'About & FAQ', to: '/about' },
 ];
 
 export const HERO_CHIPS = [
@@ -47,6 +43,18 @@ export const COMPETITIONS = [
     ],
     ctaLabel: 'Register for Idea-verse 2026',
     artworkType: 'hackathon',
+  },
+  {
+    id: 'robotics',
+    title: 'Robotics',
+    description:
+      'Design, build and program autonomous or remotely piloted robotic systems capable of navigating challenges, precision tasks and arena trials.',
+    bullets: [
+      'Hardware engineering, embedded control & sensor integration',
+      'Arena specs, weight limits and team rules: To be announced',
+    ],
+    ctaLabel: 'Register for Robotics',
+    artworkType: 'robotics',
   },
 ];
 
@@ -160,6 +168,51 @@ export const IDEATHON_THEMES = [
   },
 ];
 
+export const ROBOTICS_THEMES = [
+  {
+    id: 'theme1',
+    title: 'THEME 1: Autonomous Navigation & Line-Following Systems',
+    subtitle: 'High-Speed Path Tracking, PID Control and Intelligent Sensing',
+    description:
+      'Precision autonomous bots engineered for rapid path tracking, obstacle avoidance and real-time decision making.',
+    topics: [
+      'High-speed PID line following and junction solving',
+      'Ultrasonic, LiDAR and IR sensor fusion navigation',
+      'Maze solving and autonomous path optimization',
+      'Microcontroller and embedded real-time control',
+      'Low-latency motor driver and power architecture',
+    ],
+  },
+  {
+    id: 'theme2',
+    title: 'THEME 2: Robo-Combat, Sumo & Mechanical Arena',
+    subtitle: 'Torque, Structural Rigidity and Strategic Arena Control',
+    description:
+      'Rugged wired or wireless mechanical bots built for traction, pushing power and tactical arena performance.',
+    topics: [
+      'Autonomous and RC Robo-Sumo chassis engineering',
+      'Robo-Soccer and precision ball-handling mechanisms',
+      'High-torque drivetrain and differential steering',
+      'Impact-resistant frame fabrication and battery safety',
+      'RF / Bluetooth telemetry and low-lag manual control',
+    ],
+  },
+  {
+    id: 'theme3',
+    title: 'THEME 3: Disaster-Response Rovers, Drones & Mechatronics',
+    subtitle: 'Field Robotics for Terrain Mobility, Rescue and Automation',
+    description:
+      'Practical robotic platforms designed for rugged terrain, search-and-rescue support, agriculture and industrial tasks.',
+    topics: [
+      'All-terrain rocker-bogie and tracked rescue rovers',
+      'Robotic arms, pick-and-place manipulators and grippers',
+      'Autonomous UAV / drone stabilization and payload delivery',
+      'Remote camera telemetry and environmental hazard sensing',
+      'Smart agricultural and automated inspection robotics',
+    ],
+  },
+];
+
 export const ABOUT_PILLARS = [
   { symbol: '◆', title: 'Purpose', description: 'A national platform to showcase technical skills.' },
   { symbol: '✦', title: 'Innovation', description: 'Fresh ideas that solve real problems.' },
@@ -237,15 +290,15 @@ export const GUIDELINE_GROUPS = [
     title: 'Preparing your entry',
     items: [
       'Be ready to explain the problem, your approach and the outcome.',
-      'Ideathon themes are listed in the Idea-verse 2026 section.',
+      'All competition themes are listed on the Competitions page.',
       'Submission format and judging rubric: To be announced',
     ],
   },
   {
     title: 'Event arrangements',
     items: [
-      'Dates and registration deadline: To be announced',
-      'Venue and schedule: see the Program schedule section; PDF coming soon.',
+      'Target showcase launch: February 1, 2027 (official schedule details to be confirmed)',
+      'Venue and schedule: see the Programme page; schedule PDF coming soon.',
       'Registration fee: NPR 2,000. Payment instructions and QR code will be announced.',
     ],
   },
@@ -335,7 +388,7 @@ export const FAQ_ITEMS = [
   {
     question: 'How do I register?',
     answer:
-      'Choose your competition in the Registration section and complete its online form. Your submission will be saved for committee review; event dates and logistics will be announced separately.',
+      'Open the Registration page, select your competition track (Project Exhibition & Model Making, Idea-verse 2026, or Robotics), and submit the online form. Your registration code is generated immediately for committee review.',
   },
   {
     question: 'What is the registration fee and how can I pay?',
@@ -345,12 +398,17 @@ export const FAQ_ITEMS = [
   {
     question: 'When and where is the event?',
     answer:
-      'The event dates and venue will be published in an official update when confirmed. The program schedule PDF will be added to the Program schedule section.',
+      'The countdown targets February 1, 2027, with confirmed venue details and exact timings published in an official update. The program schedule PDF will be added to the Programme page.',
   },
   {
     question: 'What is Idea-verse 2026?',
     answer:
       'Idea-verse 2026 is the ideathon at PRATIGYA 2.0. Participants develop and pitch solutions under one of the four published themes; schedule and detailed rules will be shared by the committee.',
+  },
+  {
+    question: 'What is included in the Robotics competition?',
+    answer:
+      'The Robotics track covers Autonomous Navigation & Line-Following Systems, Robo-Combat / Sumo & Mechanical Arena, and Disaster-Response Rovers, Drones & Mechatronics. Arena dimensions and hardware specs will be announced by the committee.',
   },
   {
     question: 'Who do I contact with questions?',
@@ -367,8 +425,8 @@ export const CONTACT_CARDS = [
   {
     title: 'Email enquiries',
     links: [
-      { label: 'societyofengineeringstudent@gmail.com', href: 'mailto:societyofengineeringstudent@gmail.com' },
-      { label: 'Pradeepnathofficial@gmail.com', href: 'mailto:Pradeepnathofficial@gmail.com' },
+      // { label: 'societyofengineeringstudent@gmail.com', href: 'mailto:societyofengineeringstudent@gmail.com' },
+      { label: 'pratigya@fwu.edu.np', href: 'mailto:pratigya@fwu.edu.np' },
     ],
     action: { label: 'Send an email', href: 'mailto:societyofengineeringstudent@gmail.com' },
   },
@@ -403,6 +461,7 @@ export const CONTACT_CARDS = [
 export const COMPETITION_LABELS = {
   exhibition: 'Project Exhibition & Model Making Competition',
   hackathon: 'Idea-verse 2026',
+  robotics: 'Robotics',
 };
 
 export const REGISTRATION_OPTIONS = {
@@ -429,6 +488,18 @@ export const REGISTRATION_OPTIONS = {
     { value: 'theme2', label: 'Theme 02: Entrepreneurship and Business Innovation' },
     { value: 'theme3', label: 'Theme 03: Social Innovation and Community Development' },
     { value: 'theme4', label: 'Theme 04: Sustainable Development and Environmental Solutions' },
+  ],
+  roboticsThemes: [
+    { value: 'theme1', label: 'Theme 1: Autonomous Navigation & Line-Following Systems' },
+    { value: 'theme2', label: 'Theme 2: Robo-Combat, Sumo & Mechanical Arena' },
+    { value: 'theme3', label: 'Theme 3: Disaster-Response Rovers, Drones & Mechatronics' },
+  ],
+  roboticsCategories: [
+    { value: 'autonomous', label: 'Autonomous / Line Follower' },
+    { value: 'combat_sumo', label: 'Robo-Sumo / Soccer / Arena' },
+    { value: 'rover_drone', label: 'Rover / Drone / UAV' },
+    { value: 'mechatronics', label: 'Robotic Arm / Mechatronics' },
+    { value: 'other', label: 'Other' },
   ],
   paymentMethods: [
     { value: 'cash', label: 'Cash / on-site' },

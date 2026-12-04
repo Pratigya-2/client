@@ -23,8 +23,8 @@ describe('Countdown utilities', () => {
     assert.equal(resolved.targetMs, Date.parse(DEFAULT_TARGET_DATE));
   });
 
-  it('computes exact days, hours, minutes, and seconds for a 60-day interval', () => {
-    const targetMs = Date.parse('2027-01-31T21:30:00+05:45');
+  it('computes exact days, hours, minutes, and seconds for a Feb 1, 2027 interval', () => {
+    const targetMs = Date.parse('2027-02-01T09:00:00+05:45');
     const nowMs = targetMs - (59 * 86400 + 23 * 3600 + 59 * 60 + 45) * 1000;
     const remaining = calculateTimeRemaining(targetMs, nowMs);
 
@@ -36,7 +36,7 @@ describe('Countdown utilities', () => {
   });
 
   it('clamps to zero and marks expired once target timestamp passes', () => {
-    const targetMs = Date.parse('2027-01-31T21:30:00+05:45');
+    const targetMs = Date.parse('2027-02-01T09:00:00+05:45');
     const remaining = calculateTimeRemaining(targetMs, targetMs + 5000);
 
     assert.equal(remaining.days, 0);
@@ -93,6 +93,46 @@ describe('Registration form validation & payload builder', () => {
     assert.equal(payload.email, 'prakriti@example.edu.np');
     assert.equal(payload.paymentReference, '');
     assert.equal(payload.theme, undefined);
+    assert.equal(payload.roboticsTheme, undefined);
+  });
+
+  it('validates Robotics entries and builds clean robotics payload', () => {
+    const invalidRobotics = {
+      ...createInitialFormState('robotics'),
+      fullName: 'Kiran Dhami',
+      email: 'kiran@fwu.edu.np',
+      phone: '+977 9848700111',
+      institution: 'FWU School of Engineering',
+      educationLevel: 'undergraduate',
+      location: 'Mahendranagar',
+      teamName: 'Mecha Knights',
+      consent: true,
+    };
+
+    const invalidErrors = validateRegistrationForm(invalidRobotics);
+    assert.ok(invalidErrors.roboticsTheme);
+    assert.ok(invalidErrors.robotName);
+    assert.ok(invalidErrors.roboticsCategory);
+    assert.ok(invalidErrors.robotSummary);
+
+    const validRobotics = {
+      ...invalidRobotics,
+      roboticsTheme: 'theme1',
+      robotName: 'Pulse-X Autonomous',
+      roboticsCategory: 'autonomous',
+      robotSummary: '8-channel IR PID line follower with STM32F4 controller.',
+      demoUrl: 'https://example.com/bot-run',
+      paymentMethod: 'mobile_wallet',
+      paymentReference: 'ESW-44210',
+    };
+
+    assert.deepEqual(validateRegistrationForm(validRobotics), {});
+    const payload = buildRegistrationPayload(validRobotics);
+    assert.equal(payload.competition, 'robotics');
+    assert.equal(payload.robotName, 'Pulse-X Autonomous');
+    assert.equal(payload.paymentReference, 'ESW-44210');
+    assert.equal(payload.projectTitle, undefined);
+    assert.equal(payload.preferredTheme, undefined);
   });
 });
 

@@ -1,9 +1,9 @@
 /**
- * Default fixed ISO-8601 countdown target (60 days from Dec 2, 2026 in Nepal Time +05:45).
+ * Default fixed ISO-8601 countdown target: February 1, 2027 at 09:00 AM Nepal Time (+05:45).
  * Because this is a fixed calendar timestamp (or configured via `VITE_TARGET_DATE`),
  * the countdown never resets when a user refreshes or reopens the browser.
  */
-export const DEFAULT_TARGET_DATE = '2027-01-31T21:30:00+05:45';
+export const DEFAULT_TARGET_DATE = '2027-02-01T09:00:00+05:45';
 
 /**
  * Resolves the target timestamp (in epoch milliseconds) from `import.meta.env.VITE_TARGET_DATE`
