@@ -1206,7 +1206,7 @@ export default function RegistrationForm({
                           <strong className="block text-[#0f2942] dark:text-white">
                             Click to upload payment screenshot
                           </strong>
-                          PNG, JPG, or WEBP (hosted via ImageKit)
+                          PNG, JPG, or WEBP
                         </span>
                       </>
                     )}
