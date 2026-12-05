@@ -142,3 +142,14 @@ export function updateMyProfile(payload, token = getAuthToken()) {
     body: JSON.stringify(payload),
   });
 }
+
+export function changeMyPassword(payload, token = getAuthToken()) {
+  return requestAuthJson('/api/auth/change-password', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(payload),
+  });
+}

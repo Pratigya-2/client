@@ -45,7 +45,7 @@ const EXPLORE_CARDS = [
 
 /**
  * Primary PRATIGYA 2.0 Landing Page (`/`).
- * Presents the 3D Intro Hero, Feb 1 Live Countdown, all 3 Competitions snapshot,
+ * Presents the 3D Intro Hero, Magh 16 Live Countdown, all 3 Competitions snapshot,
  * Why Take Part benefits, 3-Phase Programme overview, and navigation hub to dedicated pages.
  */
 export default function HomePage({ onOpenRegistration }) {

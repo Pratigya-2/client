@@ -24,11 +24,16 @@ function getAuthHeaders(extra = {}) {
   };
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutErrorMsg) {
+async function fetchWithTimeout(
+  url,
+  options = {},
+  timeoutErrorMsg,
+  timeoutMs = REQUEST_TIMEOUT_MS
+) {
   const controller = new AbortController();
   const timeoutId =
     typeof window !== 'undefined'
-      ? window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+      ? window.setTimeout(() => controller.abort(), timeoutMs)
       : null;
 
   try {
@@ -174,6 +179,31 @@ export async function updateRegistrationStatus(id, status) {
     );
     error.status = response.status;
     throw error;
+  }
+
+  return data;
+}
+
+/**
+ * Uploads an optional Bank QR payment screenshot to ImageKit (`POST /api/registrations/upload-screenshot`).
+ */
+export async function uploadPaymentScreenshot({ imageDataUrl, fileName, teamName }) {
+  const response = await fetchWithTimeout(
+    `${API_BASE}/api/registrations/upload-screenshot`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageDataUrl, fileName, teamName }),
+    },
+    'Unable to reach the upload server. Check your connection and try again.',
+    30000
+  );
+
+  const data = await parseJsonSafe(response);
+  if (!response.ok) {
+    throw new Error(
+      data?.error || `Screenshot upload failed (HTTP ${response.status}).`
+    );
   }
 
   return data;

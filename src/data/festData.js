@@ -29,7 +29,7 @@ export const COMPETITIONS = [
       'Projects and physical models compete under the same competition',
       'Team size and display requirements: To be announced',
     ],
-    ctaLabel: 'Register for exhibition / model making',
+    ctaLabel: 'Register for exhibition',
     artworkType: 'exhibition',
   },
   {
@@ -255,8 +255,8 @@ export const PROGRAM_PHASES = [
     number: '02',
     title: 'Phase 2 · Main Events',
     paragraphs: [
-      'TechNova 2026: presents hardware prototypes, software applications, IoT devices and research posters under “Innovation Beyond Boundaries.”',
-      'BUILDX 2026: showcases structural engineering, IoT modelling, sustainable infrastructure testing and architectural design.',
+      'IDEAVERSE 2026: presents hardware prototypes, software applications, IoT devices and research posters under “Innovation Beyond Boundaries.”',
+      'NIRMAAN 2026: showcases structural engineering, IoT modelling, sustainable infrastructure testing and architectural design.',
       'Engineering Darpan Showcase: features engineering literature, technical articles and student achievements before official publication.',
     ],
   },
@@ -297,7 +297,7 @@ export const GUIDELINE_GROUPS = [
   {
     title: 'Event arrangements',
     items: [
-      'Target showcase launch: February 1, 2027 (official schedule details to be confirmed)',
+      'Target showcase launch: Magh 16, 2083 B.S. at 10:00 AM (official schedule details to be confirmed)',
       'Venue and schedule: see the Programme page; schedule PDF coming soon.',
       'Registration fee: NPR 2,000 (payable via Cash / on-site or the Bank QR shown in the registration form).',
     ],
@@ -398,7 +398,7 @@ export const FAQ_ITEMS = [
   {
     question: 'When and where is the event?',
     answer:
-      'The countdown targets February 1, 2027, with confirmed venue details and exact timings published in an official update. The program schedule PDF will be added to the Programme page.',
+      'The countdown targets Magh 16, 2083 B.S. at 10:00 AM, with confirmed venue details and exact timings published in an official update. The program schedule PDF will be added to the Programme page.',
   },
   {
     question: 'What is Idea-verse 2026?',
@@ -451,7 +451,7 @@ export const CONTACT_CARDS = [
     links: [
       {
         label: 'View the SOES page',
-        href: 'https://www.facebook.com/Society-Of-Engineering-Students-Far-Western-University',
+        href: 'https://www.facebook.com/profile.php?id=100083543161885',
         external: true,
       },
     ],

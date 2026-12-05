@@ -29,7 +29,7 @@ export default function ScheduleSection() {
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0e8599] dark:text-[#5eead4]">
                 <Clock size={14} />
-                Target: Feb 1, 2027
+                Target: Magh 16, 2083 B.S. · 10:00 AM
               </span>
             </div>
 

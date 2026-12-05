@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
+  changeMyPassword,
   clearAuthToken,
   fetchCurrentAccount,
   getAuthToken,
@@ -84,6 +85,13 @@ export function AuthProvider({ children }) {
     [token]
   );
 
+  const changePassword = useCallback(
+    async (passwordPayload) => {
+      return changeMyPassword(passwordPayload, token);
+    },
+    [token]
+  );
+
   const value = useMemo(
     () => ({
       account,
@@ -97,9 +105,21 @@ export function AuthProvider({ children }) {
       logout,
       adoptSession,
       saveProfile,
+      changePassword,
       refreshSession,
     }),
-    [account, token, isLoadingAuth, signup, login, logout, adoptSession, saveProfile, refreshSession]
+    [
+      account,
+      token,
+      isLoadingAuth,
+      signup,
+      login,
+      logout,
+      adoptSession,
+      saveProfile,
+      changePassword,
+      refreshSession,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

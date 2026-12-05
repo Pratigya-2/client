@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowRight,
   CheckCircle2,
   Clock,
   ExternalLink,
+  Eye,
+  EyeOff,
   KeyRound,
   Loader2,
+  Lock,
   LogOut,
   Save,
   ShieldCheck,
@@ -37,7 +41,17 @@ const STATUS_BADGE = {
  * - Lists every competition registration belonging to the logged-in participant with live status.
  */
 export default function ProfilePage({ onSuccess, onError }) {
-  const { account, isAuthenticated, isAdmin, isLoadingAuth, saveProfile, logout } = useAuth();
+  const location = useLocation();
+  const {
+    account,
+    isAuthenticated,
+    isAdmin,
+    isUser,
+    isLoadingAuth,
+    saveProfile,
+    changePassword,
+    logout,
+  } = useAuth();
 
   const [profileForm, setProfileForm] = useState({
     fullName: '',
@@ -49,6 +63,19 @@ export default function ProfilePage({ onSuccess, onError }) {
     teamMembers: '',
   });
   const [isSaving, setIsSaving] = useState(false);
+
+  const [passwordForm, setPasswordForm] = useState({
+    oldPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [showPasswords, setShowPasswords] = useState({
+    old: false,
+    next: false,
+    confirm: false,
+  });
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [passwordStatus, setPasswordStatus] = useState(null);
 
   const [myRegistrations, setMyRegistrations] = useState([]);
   const [isLoadingRegs, setIsLoadingRegs] = useState(true);
@@ -87,6 +114,15 @@ export default function ProfilePage({ onSuccess, onError }) {
   useEffect(() => {
     loadMine();
   }, [loadMine]);
+
+  useEffect(() => {
+    if (!isLoadingAuth && isUser && location.hash === '#change-password') {
+      const target = document.getElementById('change-password');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }, [isLoadingAuth, isUser, location.hash]);
 
   if (isLoadingAuth) {
     return (
@@ -163,6 +199,60 @@ export default function ProfilePage({ onSuccess, onError }) {
     }
   };
 
+  const handlePasswordFieldChange = (event) => {
+    const { name, value } = event.target;
+    setPasswordForm((prev) => ({ ...prev, [name]: value }));
+    if (passwordStatus?.type === 'error') {
+      setPasswordStatus(null);
+    }
+  };
+
+  const handleChangePassword = async (event) => {
+    event.preventDefault();
+    setPasswordStatus(null);
+
+    if (!passwordForm.oldPassword) {
+      setPasswordStatus({ type: 'error', text: 'Please enter your current password.' });
+      return;
+    }
+    if (passwordForm.newPassword.length < 6) {
+      setPasswordStatus({
+        type: 'error',
+        text: 'New password must be at least 6 characters long.',
+      });
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setPasswordStatus({
+        type: 'error',
+        text: 'New password and confirm password do not match.',
+      });
+      return;
+    }
+    if (passwordForm.newPassword === passwordForm.oldPassword) {
+      setPasswordStatus({
+        type: 'error',
+        text: 'New password must be different from your current password.',
+      });
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      const res = await changePassword(passwordForm);
+      const okMsg = res.message || 'Password updated successfully.';
+      setPasswordForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
+      setPasswordStatus({ type: 'success', text: okMsg });
+      onSuccess?.(okMsg);
+    } catch (error) {
+      const errMsg = error.message || 'Unable to change password right now.';
+      setPasswordStatus({ type: 'error', text: errMsg });
+      onError?.(errMsg);
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
+
   return (
     <div className="page-enter">
       <PageHeader
@@ -195,13 +285,19 @@ export default function ProfilePage({ onSuccess, onError }) {
               Register for a program
               <ArrowRight size={15} />
             </Link>
-            <Link
-              to="/forgot-password"
+            <a
+              href="#change-password"
+              onClick={(e) => {
+                e.preventDefault();
+                document
+                  .getElementById('change-password')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
               className="btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold"
             >
               <KeyRound size={15} />
-              Reset password
-            </Link>
+              Change password
+            </a>
             <button
               type="button"
               onClick={logout}
@@ -325,8 +421,8 @@ export default function ProfilePage({ onSuccess, onError }) {
             </form>
           </div>
 
-          {/* Right Column: User's Registered Programs & Live Status */}
-          <div className="space-y-4">
+          {/* Right Column: User's Registered Programs & Security Change Password */}
+          <div className="space-y-6">
             <div className="liquid-glass rounded-[28px] p-6 sm:p-7">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -417,20 +513,178 @@ export default function ProfilePage({ onSuccess, onError }) {
                         </span>
                       </div>
 
-                      {reg.demoUrl && (
-                        <a
-                          href={reg.demoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#0f5da8] underline dark:text-[#38bdf8]"
-                        >
-                          View demo link <ExternalLink size={12} />
-                        </a>
-                      )}
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                        {reg.demoUrl && (
+                          <a
+                            href={reg.demoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f5da8] underline dark:text-[#38bdf8]"
+                          >
+                            View demo link <ExternalLink size={12} />
+                          </a>
+                        )}
+                        {reg.paymentScreenshotUrl && (
+                          <a
+                            href={reg.paymentScreenshotUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0e8599] underline dark:text-[#5eead4]"
+                          >
+                            View payment screenshot <ExternalLink size={12} />
+                          </a>
+                        )}
+                      </div>
                     </article>
                   ))}
                 </div>
               )}
+            </div>
+
+            {/* Direct Change Password Card (No Email Required) */}
+            <div
+              id="change-password"
+              className="liquid-glass scroll-mt-28 rounded-[28px] p-6 sm:p-7"
+            >
+              <div className="mb-5">
+                <span className="text-[11px] font-extrabold tracking-[0.18em] text-[#0e8599] uppercase dark:text-[#2dd4bf]">
+                  ACCOUNT SECURITY
+                </span>
+                <h3 className="font-display mt-1 flex items-center gap-2 text-xl font-bold text-[#0f2942] dark:text-[#ebf8ff]">
+                  <Lock size={19} className="text-[#0e8599] dark:text-[#2dd4bf]" />
+                  Change Password
+                </h3>
+                <p className="mt-1 text-sm text-[#4b6982] dark:text-[#9cc7de]">
+                  If your account was created automatically when registering, your default
+                  password is the mobile number you entered.
+                </p>
+              </div>
+
+              {passwordStatus && (
+                <div
+                  role="alert"
+                  className={`mb-4 flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm font-semibold ${
+                    passwordStatus.type === 'success'
+                      ? 'border-[#9fd0b9] bg-[#eefaf3] text-[#1a6342] dark:border-[#1f7a5c] dark:bg-[#09291e] dark:text-[#6ee7b7]'
+                      : 'border-[#e7b4ae] bg-[#fdf2f0] text-[#9f2d2d] dark:border-[#9e3a33] dark:bg-[#311215] dark:text-[#ffb4ab]'
+                  }`}
+                >
+                  {passwordStatus.type === 'success' ? (
+                    <CheckCircle2 size={17} className="mt-0.5 shrink-0" />
+                  ) : (
+                    <AlertTriangle size={17} className="mt-0.5 shrink-0" />
+                  )}
+                  <span>{passwordStatus.text}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleChangePassword} className="space-y-4">
+                <div className="flex flex-col gap-1.5 text-sm font-bold text-[#143f6b] dark:text-[#d8effc]">
+                  <label htmlFor="profile-old-password">Old password *</label>
+                  <div className="relative">
+                    <input
+                      id="profile-old-password"
+                      name="oldPassword"
+                      type={showPasswords.old ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      value={passwordForm.oldPassword}
+                      onChange={handlePasswordFieldChange}
+                      placeholder="Enter current password"
+                      required
+                      className={`${INPUT_CLASS} pr-11`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowPasswords((prev) => ({ ...prev, old: !prev.old }))
+                      }
+                      aria-label={showPasswords.old ? 'Hide old password' : 'Show old password'}
+                      className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-[#4b6982] transition-colors hover:text-[#0f2942] dark:text-[#89b4cf] dark:hover:text-white"
+                    >
+                      {showPasswords.old ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                  <div className="flex justify-end pt-0.5">
+                    <Link
+                      to={`/forgot-password${account?.email ? `?email=${encodeURIComponent(account.email)}` : ''}`}
+                      className="text-xs font-semibold text-[#0f5da8] underline decoration-[#0f5da8]/45 underline-offset-2 transition-colors hover:text-[#0e8599] dark:text-[#5eead4] dark:hover:text-white"
+                    >
+                      Forgot old password? Reset via email
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="flex flex-col gap-1.5 text-sm font-bold text-[#143f6b] dark:text-[#d8effc]">
+                    <span>New password *</span>
+                    <div className="relative">
+                      <input
+                        name="newPassword"
+                        type={showPasswords.next ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        value={passwordForm.newPassword}
+                        onChange={handlePasswordFieldChange}
+                        placeholder="Minimum 6 characters"
+                        minLength={6}
+                        required
+                        className={`${INPUT_CLASS} pr-11`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShowPasswords((prev) => ({ ...prev, next: !prev.next }))
+                        }
+                        aria-label={showPasswords.next ? 'Hide new password' : 'Show new password'}
+                        className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-[#4b6982] transition-colors hover:text-[#0f2942] dark:text-[#89b4cf] dark:hover:text-white"
+                      >
+                        {showPasswords.next ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </label>
+
+                  <label className="flex flex-col gap-1.5 text-sm font-bold text-[#143f6b] dark:text-[#d8effc]">
+                    <span>Confirm new password *</span>
+                    <div className="relative">
+                      <input
+                        name="confirmPassword"
+                        type={showPasswords.confirm ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        value={passwordForm.confirmPassword}
+                        onChange={handlePasswordFieldChange}
+                        placeholder="Re-enter new password"
+                        minLength={6}
+                        required
+                        className={`${INPUT_CLASS} pr-11`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShowPasswords((prev) => ({ ...prev, confirm: !prev.confirm }))
+                        }
+                        aria-label={
+                          showPasswords.confirm ? 'Hide confirm password' : 'Show confirm password'
+                        }
+                        className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-[#4b6982] transition-colors hover:text-[#0f2942] dark:text-[#89b4cf] dark:hover:text-white"
+                      >
+                        {showPasswords.confirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isChangingPassword}
+                  className="btn-primary inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white disabled:opacity-65"
+                >
+                  {isChangingPassword ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : (
+                    <KeyRound size={16} />
+                  )}
+                  {isChangingPassword ? 'Updating password…' : 'Update password'}
+                </button>
+              </form>
             </div>
           </div>
         </div>

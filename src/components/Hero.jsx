@@ -63,7 +63,7 @@ export default function Hero() {
         </h1>
 
         <h2 className="font-display mb-4 text-[clamp(0.98rem,2.4vw,1.45rem)] font-bold tracking-[0.04em] text-[#1d466b] dark:text-[#d8effc]">
-          NEPAL NATIONAL TECH-FEST &amp; EXHIBITION
+          TECH-FEST &amp; EXHIBITION
         </h2>
 
         <p className="mb-7 max-w-[580px] text-[0.98rem] leading-relaxed text-[#43647e] sm:text-[1.06rem] dark:text-[#9cc7de]">

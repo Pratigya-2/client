@@ -11,8 +11,8 @@ function padTwoDigits(value) {
 }
 
 /**
- * Dedicated Live Countdown Section targeting February 1, 2027.
- * Reads its target timestamp from `VITE_TARGET_DATE` (or fixed default Feb 1 constant)
+ * Dedicated Live Countdown Section targeting Magh 16, 2083 B.S. at 10:00 AM NPT.
+ * Reads its target timestamp from `VITE_TARGET_DATE` (or fixed Magh 16 constant)
  * via `useCountdown`, continuously counting down Days, Hours, Minutes, and Seconds.
  */
 export default function CountdownSection({ onOpenRegistration }) {
@@ -44,19 +44,19 @@ export default function CountdownSection({ onOpenRegistration }) {
                   isExpired ? 'bg-[#b94a3b]' : 'animate-pulse bg-[#0e8599] dark:bg-[#5eead4]'
                 }`}
               />
-              {isExpired ? 'Event Window Active' : 'Countdown to Feb 1'}
+              {isExpired ? 'Event Window Active' : 'Countdown to Magh 16'}
             </div>
 
             <h3 className="font-display text-2xl font-bold text-[#0f2942] sm:text-3xl dark:text-[#ebf8ff]">
               {isExpired
                 ? 'PRATIGYA 2.0 Showcase Window Has Arrived'
-                : 'Countdown to February 1, 2027'}
+                : 'Countdown to Magh 16, 2083 B.S. · 10 AM'}
             </h3>
 
             <p className="mt-2 text-sm leading-relaxed text-[#4b6982] sm:text-base dark:text-[#89b4cf]">
               {isExpired
-                ? 'The February 1 target has arrived. Follow official SOES channels for live showcase timings.'
-                : 'Prepare your engineering prototypes, Idea-verse 2026 pitch decks, and robotics machines before the national showcase begins on Feb 1.'}
+                ? 'The Magh 16, 10:00 AM target has arrived. Follow official SOES channels for live showcase timings.'
+                : 'Prepare your engineering prototypes, Idea-verse 2026 pitch decks, and robotics machines before the national showcase begins on Magh 16 at 10:00 AM.'}
             </p>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-semibold text-[#4b6982] dark:text-[#9ecae6]">
@@ -86,7 +86,7 @@ export default function CountdownSection({ onOpenRegistration }) {
           {/* Right Live 3D-Tilted Timer Grid */}
           <div
             role="timer"
-            aria-label={`Time remaining until February 1 PRATIGYA 2.0: ${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds`}
+            aria-label={`Time remaining until Magh 16, 10 AM PRATIGYA 2.0: ${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds`}
             className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4"
           >
             {units.map((unit) => (

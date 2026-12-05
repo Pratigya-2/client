@@ -3,10 +3,14 @@ import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
   AlertTriangle,
+  ExternalLink,
+  ImagePlus,
+  KeyRound,
   Loader2,
   QrCode,
   Banknote,
   Sparkles,
+  Trash2,
   UserCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -15,7 +19,10 @@ import {
   REGISTRATION_OPTIONS,
 } from '../data/festData.js';
 import GlassSelect from './GlassSelect.jsx';
-import { submitRegistration } from '../services/registrationApi.js';
+import {
+  submitRegistration,
+  uploadPaymentScreenshot,
+} from '../services/registrationApi.js';
 import {
   buildRegistrationPayload,
   createInitialFormState,
@@ -44,6 +51,52 @@ function applyProfileToForm(baseState, account, overwrite = false) {
     teamName: pick(baseState.teamName, account.teamName),
     teamMembers: pick(baseState.teamMembers, membersString),
   };
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Unable to read image file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Downscales large phone screenshots client-side so uploads complete fast on slow Wi-Fi.
+ */
+async function prepareScreenshotDataUrl(file) {
+  const rawDataUrl = await readFileAsDataUrl(file);
+  if (file.size <= 450 * 1024) {
+    return rawDataUrl;
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxSide = 1400;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const targetW = Math.max(1, Math.round(img.width * scale));
+        const targetH = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(rawDataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+        const compressed = canvas.toDataURL('image/jpeg', 0.86);
+        resolve(compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
+      } catch {
+        resolve(rawDataUrl);
+      }
+    };
+    img.onerror = () => resolve(rawDataUrl);
+    img.src = rawDataUrl;
+  });
 }
 
 /**
@@ -90,14 +143,17 @@ export default function RegistrationForm({
   onError,
   onCancel,
 }) {
-  const { account, isUser } = useAuth();
+  const { account, isUser, isAuthenticated, adoptSession } = useAuth();
   const containerRef = useRef(null);
+  const screenshotInputRef = useRef(null);
   const [formValues, setFormValues] = useState(() =>
     applyProfileToForm(createInitialFormState(initialCompetition), account)
   );
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingScreenshot, setIsUploadingScreenshot] = useState(false);
+  const [screenshotError, setScreenshotError] = useState('');
   const [confirmation, setConfirmation] = useState(null);
 
   useEffect(() => {
@@ -170,8 +226,13 @@ export default function RegistrationForm({
     setFormValues((prev) => ({
       ...prev,
       [name]: nextValue,
-      ...(name === 'paymentMethod' && value === 'cash' ? { paymentReference: '' } : {}),
+      ...(name === 'paymentMethod' && value === 'cash'
+        ? { paymentReference: '', paymentScreenshotUrl: '' }
+        : {}),
     }));
+    if (name === 'paymentMethod' && value === 'cash') {
+      setScreenshotError('');
+    }
 
     // Clear field-level error immediately when user corrects input
     if (fieldErrors[name]) {
@@ -197,7 +258,56 @@ export default function RegistrationForm({
     );
     setFieldErrors({});
     setSubmitError('');
+    setScreenshotError('');
     setConfirmation(null);
+  };
+
+  const handleScreenshotSelected = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      setScreenshotError('Please upload a PNG, JPG, or WEBP payment screenshot.');
+      return;
+    }
+    if (file.size > 6 * 1024 * 1024) {
+      setScreenshotError('Screenshot file size must be 6 MB or smaller.');
+      return;
+    }
+
+    setScreenshotError('');
+    setIsUploadingScreenshot(true);
+    try {
+      const imageDataUrl = await prepareScreenshotDataUrl(file);
+      const uploaded = await uploadPaymentScreenshot({
+        imageDataUrl,
+        fileName: file.name,
+        teamName: formValues.teamName,
+      });
+      setFormValues((prev) => ({ ...prev, paymentScreenshotUrl: uploaded.url }));
+      setFieldErrors((prev) => {
+        if (!prev.paymentScreenshotUrl) return prev;
+        const copy = { ...prev };
+        delete copy.paymentScreenshotUrl;
+        return copy;
+      });
+      onSuccess?.('Payment screenshot uploaded!');
+    } catch (err) {
+      const msg =
+        err?.message ||
+        'Unable to upload screenshot right now. You can enter your transaction ID instead.';
+      setScreenshotError(msg);
+      onError?.(msg);
+    } finally {
+      setIsUploadingScreenshot(false);
+    }
+  };
+
+  const handleRemoveScreenshot = () => {
+    setFormValues((prev) => ({ ...prev, paymentScreenshotUrl: '' }));
+    setScreenshotError('');
   };
 
   const handleReapplyProfile = () => {
@@ -225,15 +335,23 @@ export default function RegistrationForm({
       const payload = buildRegistrationPayload(formValues);
       const result = await submitRegistration(payload);
 
+      if (result.autoAccountCreated && result.token && result.account && !isAuthenticated) {
+        adoptSession(result.token, result.account);
+      }
+
       setConfirmation({
         registrationCode: result.registrationCode,
         teamName: payload.teamName,
         competitionLabel: COMPETITION_LABELS[payload.competition],
         email: payload.email,
+        autoAccountCreated: Boolean(result.autoAccountCreated),
+        defaultCredentials: result.defaultCredentials || null,
       });
 
       onSuccess?.(
-        `Registration received! Confirmation code: ${result.registrationCode}`
+        result.autoAccountCreated
+          ? `Registration saved (${result.registrationCode})! Default account created with your mobile number as password — please update it in Profile.`
+          : `Registration received! Confirmation code: ${result.registrationCode}`
       );
     } catch (error) {
       const message =
@@ -284,6 +402,44 @@ export default function RegistrationForm({
           </p>
         </div>
 
+        {confirmation.autoAccountCreated && confirmation.defaultCredentials && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-2xl border border-[#8dc6e8] bg-[#eef7fd] p-5 text-[#0f2942] dark:border-[#1e5c82] dark:bg-[#07223a] dark:text-[#e2f3ff]"
+          >
+            <div className="mb-2 flex items-center gap-2 text-base font-extrabold text-[#0f5da8] dark:text-[#5eead4]">
+              <KeyRound size={18} className="shrink-0" />
+              Your account was created by default
+            </div>
+            <p className="text-sm leading-relaxed text-[#2f4d68] dark:text-[#cbe7f7]">
+              Since you had not signed up before registering, we automatically created a participant
+              account for you using your registered email and mobile number:
+            </p>
+            <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl border border-[#cfe3f0] bg-white/85 p-3.5 text-sm sm:grid-cols-2 dark:border-[#1e4a73] dark:bg-[#041628]/85">
+              <div>
+                <span className="block text-[11px] font-bold tracking-wider text-[#4b6982] uppercase dark:text-[#89b4cf]">
+                  Default Email
+                </span>
+                <strong className="font-mono text-xs break-all text-[#0f2942] sm:text-sm dark:text-white">
+                  {confirmation.defaultCredentials.email}
+                </strong>
+              </div>
+              <div>
+                <span className="block text-[11px] font-bold tracking-wider text-[#4b6982] uppercase dark:text-[#89b4cf]">
+                  Default Password (Mobile Number)
+                </span>
+                <strong className="font-mono text-xs break-all text-[#0f5da8] sm:text-sm dark:text-[#5eead4]">
+                  {confirmation.defaultCredentials.password}
+                </strong>
+              </div>
+            </div>
+            <p className="mt-3 text-xs font-semibold text-[#9a5508] dark:text-[#ffd980]">
+              Please go to your profile and change your password right away for security.
+            </p>
+          </div>
+        )}
+
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <button
             type="button"
@@ -293,17 +449,33 @@ export default function RegistrationForm({
             Submit another entry
           </button>
           <Link
-            to={isUser ? '/profile' : '/register'}
+            to={
+              confirmation.autoAccountCreated
+                ? '/profile#change-password'
+                : isUser
+                  ? '/profile'
+                  : '/register'
+            }
             onClick={() => onCancel?.()}
-            className="btn-glass inline-flex min-h-[46px] items-center justify-center rounded-full px-5 py-2.5 text-sm font-bold"
+            className={`inline-flex min-h-[46px] items-center justify-center rounded-full px-5 py-2.5 text-sm font-bold ${
+              confirmation.autoAccountCreated ? 'btn-primary text-white' : 'btn-glass'
+            }`}
           >
-            {isUser ? 'View My Registrations' : 'Status Lookup'}
+            {confirmation.autoAccountCreated
+              ? 'Go to Profile & Change Password'
+              : isUser
+                ? 'View My Registrations'
+                : 'Status Lookup'}
           </Link>
           {onCancel && (
             <button
               type="button"
               onClick={onCancel}
-              className="btn-primary min-h-[46px] cursor-pointer rounded-full px-6 py-2.5 text-sm font-bold text-white"
+              className={`min-h-[46px] cursor-pointer rounded-full px-6 py-2.5 text-sm font-bold ${
+                confirmation.autoAccountCreated
+                  ? 'btn-glass'
+                  : 'btn-primary text-white'
+              }`}
             >
               Done
             </button>
@@ -423,7 +595,7 @@ export default function RegistrationForm({
             autoComplete="name"
             maxLength={160}
             required
-            placeholder="e.g. Aarav Bist"
+            placeholder="e.g. Vivek Bhatt"
             className={`${INPUT_BASE_CLASS} ${
               fieldErrors.fullName
                 ? 'border-[#b94a3b] dark:border-[#ff8a80]'
@@ -441,7 +613,7 @@ export default function RegistrationForm({
             autoComplete="email"
             maxLength={254}
             required
-            placeholder="name@college.edu.np"
+            placeholder="example@gmail.com"
             className={`${INPUT_BASE_CLASS} ${
               fieldErrors.email
                 ? 'border-[#b94a3b] dark:border-[#ff8a80]'
@@ -928,21 +1100,129 @@ export default function RegistrationForm({
           )}
 
           {showPaymentReference && (
-            <FormField
-              label="Bank QR transaction / reference number"
-              error={fieldErrors.paymentReference}
-              help="Optional. Add the transaction reference after scanning the Bank QR."
-              full
-            >
-              <input
-                name="paymentReference"
-                value={formValues.paymentReference}
-                onChange={handleFieldChange}
-                maxLength={120}
-                placeholder="Enter Bank QR reference / transaction ID if already paid"
-                className={`${INPUT_BASE_CLASS} border-[#cfe3f0] dark:border-[#1e4a73]`}
-              />
-            </FormField>
+            <div className="space-y-4">
+              <FormField
+                label="Bank QR transaction / reference number (optional)"
+                error={fieldErrors.paymentReference}
+                help="Enter your transaction reference ID, or upload your payment screenshot below (either is optional)."
+                full
+              >
+                <input
+                  name="paymentReference"
+                  value={formValues.paymentReference}
+                  onChange={handleFieldChange}
+                  maxLength={120}
+                  placeholder="Enter Bank QR reference / transaction ID if already paid"
+                  className={`${INPUT_BASE_CLASS} border-[#cfe3f0] dark:border-[#1e4a73]`}
+                />
+              </FormField>
+
+              <div className="flex min-w-0 flex-col gap-1.5 text-[0.88rem] font-bold text-[#0f2942] dark:text-[#d8effc]">
+                <span>Payment screenshot (optional)</span>
+                <input
+                  ref={screenshotInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleScreenshotSelected}
+                  className="sr-only"
+                />
+
+                {formValues.paymentScreenshotUrl ? (
+                  <div className="flex flex-col gap-3 rounded-2xl border border-[#9fd0b9] bg-[#eefaf3]/85 p-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-[#1f7a5c] dark:bg-[#09291e]/75">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <a
+                        href={formValues.paymentScreenshotUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 overflow-hidden rounded-xl border border-[#cfe3f0] bg-white dark:border-[#1e4a73]"
+                      >
+                        <img
+                          src={formValues.paymentScreenshotUrl}
+                          alt="Uploaded Bank QR payment proof"
+                          className="h-16 w-16 object-cover"
+                        />
+                      </a>
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-1.5 text-xs font-extrabold text-[#1a6342] dark:text-[#6ee7b7]">
+                          <CheckCircle2 size={14} className="shrink-0" />
+                          Payment screenshot uploaded
+                        </p>
+                        <a
+                          href={formValues.paymentScreenshotUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-[#0f5da8] underline dark:text-[#5eead4]"
+                        >
+                          Preview uploaded image <ExternalLink size={12} />
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isUploadingScreenshot}
+                        onClick={() => screenshotInputRef.current?.click()}
+                        className="btn-glass inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-bold"
+                      >
+                        <ImagePlus size={14} />
+                        Replace
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isUploadingScreenshot}
+                        onClick={handleRemoveScreenshot}
+                        className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-[#e7b4ae] bg-white/80 px-3 text-xs font-bold text-[#9f2d2d] transition-colors hover:bg-[#fdf2f0] dark:border-[#9e3a33] dark:bg-[#311215]/70 dark:text-[#ffb4ab]"
+                      >
+                        <Trash2 size={13} />
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isUploadingScreenshot}
+                    onClick={() => screenshotInputRef.current?.click()}
+                    className="flex min-h-[76px] w-full cursor-pointer items-center justify-center gap-3 rounded-2xl border border-dashed border-[#8dc6e8] bg-white/65 px-4 py-3 text-center transition-colors hover:border-[#0e8599] hover:bg-white/90 disabled:cursor-wait disabled:opacity-75 dark:border-[#1e5c82] dark:bg-[#051d36]/75 dark:hover:border-[#5eead4]"
+                  >
+                    {isUploadingScreenshot ? (
+                      <>
+                        <Loader2
+                          size={18}
+                          className="shrink-0 animate-spin text-[#0e8599] dark:text-[#5eead4]"
+                        />
+                        <span className="text-xs font-bold text-[#0f5da8] dark:text-[#5eead4]">
+                          Uploading payment screenshot…
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <ImagePlus
+                          size={20}
+                          className="shrink-0 text-[#0f5da8] dark:text-[#5eead4]"
+                        />
+                        <span className="text-left text-xs font-semibold text-[#2f4d68] dark:text-[#cbe7f7]">
+                          <strong className="block text-[#0f2942] dark:text-white">
+                            Click to upload payment screenshot
+                          </strong>
+                          PNG, JPG, or WEBP (hosted via ImageKit)
+                        </span>
+                      </>
+                    )}
+                  </button>
+                )}
+
+                {(screenshotError || fieldErrors.paymentScreenshotUrl) && (
+                  <span
+                    role="alert"
+                    className="text-xs font-semibold text-[#b94a3b] dark:text-[#ff8a80]"
+                  >
+                    {screenshotError || fieldErrors.paymentScreenshotUrl}
+                  </span>
+                )}
+              </div>
+            </div>
           )}
         </div>
       </fieldset>
@@ -986,11 +1266,15 @@ export default function RegistrationForm({
         )}
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || isUploadingScreenshot}
           className="btn-primary inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSubmitting && <Loader2 size={16} className="animate-spin" />}
-          {isSubmitting ? 'Submitting…' : 'Submit registration'}
+          {isSubmitting
+            ? 'Submitting…'
+            : isUploadingScreenshot
+              ? 'Uploading screenshot…'
+              : 'Submit registration'}
         </button>
       </div>
     </form>

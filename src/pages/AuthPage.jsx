@@ -284,8 +284,8 @@ export default function AuthPage({ pageType, onSuccess, onError }) {
                 required
                 placeholder={
                   !isSignupView && loginRole === 'admin'
-                    ? 'admin@pratigya.fwu.edu.np'
-                    : 'you@college.edu.np'
+                    ? 'admin@example.com'
+                    : 'example@gmail.com'
                 }
                 className={INPUT_CLASS}
               />

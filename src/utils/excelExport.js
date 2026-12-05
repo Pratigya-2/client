@@ -12,7 +12,7 @@ export const STATUS_LABELS = {
 };
 
 /**
- * Full 29-column tabular specification matching the backend SQLite table & CSV export.
+ * Full 30-column tabular specification matching the backend SQLite table & CSV export.
  */
 export const REGISTRATION_TABLE_COLUMNS = [
   { key: 'id', label: 'ID', getValue: (r) => r.id },
@@ -57,13 +57,18 @@ export const REGISTRATION_TABLE_COLUMNS = [
     getValue: (r) => (r.paymentMethod === 'bank_qr' ? 'Bank QR' : r.paymentMethod === 'cash' ? 'Cash / on-site' : r.paymentMethod),
   },
   { key: 'paymentReference', label: 'Payment Reference', getValue: (r) => r.paymentReference },
+  {
+    key: 'paymentScreenshotUrl',
+    label: 'Payment Screenshot URL',
+    getValue: (r) => r.paymentScreenshotUrl,
+  },
   { key: 'consent', label: 'Consent', getValue: (r) => (r.consent ? 'Yes' : 'No') },
   { key: 'createdAt', label: 'Created At', getValue: (r) => r.createdAt },
   { key: 'updatedAt', label: 'Updated At', getValue: (r) => r.updatedAt },
 ];
 
 /**
- * Converts a zero-based column index into an Excel spreadsheet column letter (A, B, ..., AA, AC).
+ * Converts a zero-based column index into an Excel spreadsheet column letter (A, B, ..., AA, AD).
  */
 export function getExcelColumnLetter(index) {
   let col = '';
@@ -113,7 +118,7 @@ function escapeXml(value) {
 
 /**
  * Generates an authentic SpreadsheetML (.xls) XML workbook so Microsoft Excel,
- * LibreOffice Calc, and Google Sheets open all 29 columns with styled headers
+ * LibreOffice Calc, and Google Sheets open all 30 columns with styled headers
  * and text-safe phone/code cells.
  */
 export function buildExcelWorkbookXml(records) {

@@ -1,9 +1,11 @@
 /**
- * Default fixed ISO-8601 countdown target: February 1, 2027 at 09:00 AM Nepal Time (+05:45).
+ * Default fixed ISO-8601 countdown target: Magh 16, 2083 B.S. at 10:00 AM Nepal Time (+05:45),
+ * corresponding to January 30, 2027 10:00 AM NPT in standard ISO format.
  * Because this is a fixed calendar timestamp (or configured via `VITE_TARGET_DATE`),
  * the countdown never resets when a user refreshes or reopens the browser.
  */
-export const DEFAULT_TARGET_DATE = '2027-02-01T09:00:00+05:45';
+export const DEFAULT_TARGET_DATE = '2027-01-30T10:00:00+05:45';
+export const DEFAULT_TARGET_BS_LABEL = 'Magh 16, 2083 B.S., 10:00 AM';
 
 /**
  * Resolves the target timestamp (in epoch milliseconds) from `import.meta.env.VITE_TARGET_DATE`
@@ -23,14 +25,18 @@ export function resolveCountdownTarget() {
     );
   }
 
+  const defaultMs = Date.parse(DEFAULT_TARGET_DATE);
   const targetIso = isValid ? candidateIso : DEFAULT_TARGET_DATE;
-  const targetMs = isValid ? parsedMs : Date.parse(DEFAULT_TARGET_DATE);
+  const targetMs = isValid ? parsedMs : defaultMs;
 
-  const formattedTarget = new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'long',
-    timeStyle: 'short',
-    timeZone: 'Asia/Kathmandu',
-  }).format(new Date(targetMs));
+  const formattedTarget =
+    targetMs === defaultMs
+      ? DEFAULT_TARGET_BS_LABEL
+      : new Intl.DateTimeFormat('en-US', {
+          dateStyle: 'long',
+          timeStyle: 'short',
+          timeZone: 'Asia/Kathmandu',
+        }).format(new Date(targetMs));
 
   return { targetMs, targetIso, formattedTarget };
 }

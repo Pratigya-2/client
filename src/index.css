@@ -514,18 +514,41 @@ html.dark .btn-glass:hover:not(:disabled) {
   }
 }
 
-/* Giant subtle footer watermark matching original index.html */
-.footer-watermark::after {
-  content: "प्रतिज्ञा 2.0";
-  position: absolute;
-  left: 50%;
-  bottom: -0.26em;
-  transform: translateX(-50%);
-  font: 800 clamp(4.5rem, 20vw, 15.5rem) / 1 var(--font-devanagari);
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(125, 211, 252, 0.14);
-  pointer-events: none;
+/* Seamless horizontally scrolling ocean waves for Footer deep sea border */
+@keyframes sea-wave-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes sea-wave-drift-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.sea-wave-track-slow {
+  width: 200%;
+  animation: sea-wave-drift 22s linear infinite;
+  will-change: transform;
+}
+
+.sea-wave-track-mid {
+  width: 200%;
+  animation: sea-wave-drift-reverse 15s linear infinite;
+  will-change: transform;
+}
+
+.sea-wave-track-front {
+  width: 200%;
+  animation: sea-wave-drift 11s linear infinite;
+  will-change: transform;
 }
 
 /* Smooth FAQ grid row collapse */
