@@ -1,54 +1,22 @@
+import {
+  API_BASE,
+  buildApiHttpError,
+  fetchWithTimeout,
+  parseJsonSafe,
+} from '../utils/apiBase.js';
 import { getAuthToken } from './authApi.js';
 
 /**
  * API client for PRATIGYA 2.0 registration endpoints.
- * Automatically attaches Bearer tokens when a user or admin is logged in and applies
- * `AbortController` timeouts so slow or unstable Wi-Fi connections fail cleanly.
+ * Automatically attaches Bearer tokens when a user or admin is logged in and normalizes
+ * Render/Vercel deployment URLs & errors cleanly.
  */
-const API_BASE = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/+$/, '');
-const REQUEST_TIMEOUT_MS = 15000;
-
-async function parseJsonSafe(response) {
-  try {
-    return await response.json();
-  } catch {
-    return null;
-  }
-}
-
 function getAuthHeaders(extra = {}) {
   const token = getAuthToken();
   return {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...extra,
   };
-}
-
-async function fetchWithTimeout(
-  url,
-  options = {},
-  timeoutErrorMsg,
-  timeoutMs = REQUEST_TIMEOUT_MS
-) {
-  const controller = new AbortController();
-  const timeoutId =
-    typeof window !== 'undefined'
-      ? window.setTimeout(() => controller.abort(), timeoutMs)
-      : null;
-
-  try {
-    return await fetch(url, {
-      ...options,
-      signal: controller.signal,
-    });
-  } catch (err) {
-    if (err?.name === 'AbortError') {
-      throw new Error('Request timed out on slow connection. Please try again.');
-    }
-    throw new Error(timeoutErrorMsg);
-  } finally {
-    if (timeoutId !== null) window.clearTimeout(timeoutId);
-  }
 }
 
 /**
@@ -68,16 +36,11 @@ export async function submitRegistration(payload) {
   const data = await parseJsonSafe(response);
 
   if (!response.ok) {
-    const fallbackMessage =
-      data === null
-        ? `Registration service returned an unexpected response (HTTP ${response.status}).`
-        : 'Unable to submit registration. Please verify your entries and try again.';
-
-    const error = new Error(data?.error || fallbackMessage);
-    error.status = response.status;
-    error.field = data?.field;
-    error.fieldErrors = data?.fieldErrors;
-    throw error;
+    throw buildApiHttpError({
+      response,
+      data,
+      fallbackPrefix: 'Unable to submit registration',
+    });
   }
 
   return data;
@@ -201,9 +164,11 @@ export async function uploadPaymentScreenshot({ imageDataUrl, fileName, teamName
 
   const data = await parseJsonSafe(response);
   if (!response.ok) {
-    throw new Error(
-      data?.error || `Screenshot upload failed (HTTP ${response.status}).`
-    );
+    throw buildApiHttpError({
+      response,
+      data,
+      fallbackPrefix: 'Screenshot upload failed',
+    });
   }
 
   return data;

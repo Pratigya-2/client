@@ -17,6 +17,10 @@ import {
   THEME_MODES,
 } from '../src/utils/theme.js';
 import {
+  buildApiHttpError,
+  normalizeApiBaseUrl,
+} from '../src/utils/apiBase.js';
+import {
   buildCsvString,
   buildExcelWorkbookXml,
   buildTeamMailtoHref,
@@ -230,5 +234,23 @@ describe('Admin Excel export & mailto utilities', () => {
     assert.ok(mailto.startsWith('mailto:aarav@fwu.edu.np?subject='));
     assert.ok(mailto.includes('PRT-EXH-112233'));
     assert.ok(mailto.includes('Approved'));
+  });
+});
+
+describe('API base normalization & 405 diagnostics', () => {
+  it('normalizes VITE_API_BASE_URL values and explains HTTP 405 static route errors cleanly', () => {
+    assert.equal(normalizeApiBaseUrl(''), '');
+    assert.equal(normalizeApiBaseUrl('https://pratigya-api.onrender.com/'), 'https://pratigya-api.onrender.com');
+    assert.equal(normalizeApiBaseUrl('pratigya-api.onrender.com/'), 'https://pratigya-api.onrender.com');
+    assert.equal(normalizeApiBaseUrl('localhost:5001/'), 'http://localhost:5001');
+
+    const err405 = buildApiHttpError({
+      response: { status: 405 },
+      data: null,
+      fallbackPrefix: 'Authentication failed',
+    });
+    assert.equal(err405.status, 405);
+    assert.match(err405.message, /VITE_API_BASE_URL/i);
+    assert.match(err405.message, /Vercel/i);
   });
 });

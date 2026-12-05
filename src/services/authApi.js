@@ -1,12 +1,17 @@
+import {
+  API_BASE,
+  buildApiHttpError,
+  fetchWithTimeout,
+  parseJsonSafe,
+} from '../utils/apiBase.js';
+
 /**
  * Frontend API & prefixed session token (`pratigya_session_token` -> `pratigya_sess_...`)
  * helpers for Sign-Up, User/Admin Login, 3-step Forgot Password reset, and Profile saving.
  */
 
-const API_BASE = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 const TOKEN_STORAGE_KEY = 'pratigya_session_token';
 const LEGACY_TOKEN_STORAGE_KEY = 'pratigya-auth-token';
-const AUTH_TIMEOUT_MS = 15000;
 
 export function getAuthToken() {
   if (typeof window === 'undefined') return null;
@@ -40,45 +45,20 @@ export function clearAuthToken() {
   setAuthToken(null);
 }
 
-async function parseJsonSafe(response) {
-  try {
-    return await response.json();
-  } catch {
-    return null;
-  }
-}
-
 async function requestAuthJson(path, options = {}) {
-  const controller = new AbortController();
-  const timeoutId =
-    typeof window !== 'undefined'
-      ? window.setTimeout(() => controller.abort(), AUTH_TIMEOUT_MS)
-      : null;
-
-  let response;
-  try {
-    response = await fetch(`${API_BASE}${path}`, {
-      ...options,
-      signal: controller.signal,
-    });
-  } catch (err) {
-    if (err?.name === 'AbortError') {
-      throw new Error('Request timed out on slow connection. Please try again.');
-    }
-    throw new Error('Unable to reach the authentication server. Please check your connection.');
-  } finally {
-    if (timeoutId !== null) window.clearTimeout(timeoutId);
-  }
+  const response = await fetchWithTimeout(
+    `${API_BASE}${path}`,
+    options,
+    'Unable to reach the authentication server. Please check your connection or Render backend status.'
+  );
 
   const data = await parseJsonSafe(response);
   if (!response.ok) {
-    const error = new Error(
-      data?.error || `Authentication failed (HTTP ${response.status}).`
-    );
-    error.status = response.status;
-    error.field = data?.field;
-    error.fieldErrors = data?.fieldErrors;
-    throw error;
+    throw buildApiHttpError({
+      response,
+      data,
+      fallbackPrefix: 'Authentication failed',
+    });
   }
   return data;
 }
