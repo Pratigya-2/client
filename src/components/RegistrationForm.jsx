@@ -1,5 +1,15 @@
-import { useEffect, useState } from 'react';
-import { CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  CheckCircle2,
+  AlertTriangle,
+  Loader2,
+  QrCode,
+  Banknote,
+  Sparkles,
+  UserCheck,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
 import {
   COMPETITION_LABELS,
   REGISTRATION_OPTIONS,
@@ -13,7 +23,27 @@ import {
 
 // 16px (`text-base`) on mobile prevents iOS Safari auto-zoom on input focus
 const INPUT_BASE_CLASS =
-  'w-full rounded-xl border bg-white px-3.5 py-2.5 text-base font-medium text-[#203d5c] transition-colors focus:outline-none focus:ring-2 focus:ring-[#16877f]/30 sm:text-[0.95rem] dark:bg-[#0c1a3e] dark:text-[#eef4ff] dark:placeholder:text-[#6f85b0] dark:focus:ring-[#38e1ff]/35';
+  'w-full rounded-xl border bg-white/85 px-3.5 py-2.5 text-base font-medium text-[#0f2942] transition-colors focus:border-[#0e8599] focus:outline-none focus:ring-2 focus:ring-[#0e8599]/25 sm:text-[0.95rem] dark:bg-[#061c33]/80 dark:text-[#ebf8ff] dark:placeholder:text-[#6e98b5] dark:focus:border-[#38bdf8] dark:focus:ring-[#38bdf8]/25';
+
+function applyProfileToForm(baseState, account, overwrite = false) {
+  if (!account || account.role !== 'user') return baseState;
+  const membersString = Array.isArray(account.teamMembers)
+    ? account.teamMembers.join('\n')
+    : '';
+  const pick = (currentVal, profileVal) =>
+    overwrite ? profileVal || currentVal || '' : currentVal || profileVal || '';
+  return {
+    ...baseState,
+    fullName: pick(baseState.fullName, account.fullName),
+    email: pick(baseState.email, account.email),
+    phone: pick(baseState.phone, account.phone),
+    institution: pick(baseState.institution, account.institution),
+    educationLevel: pick(baseState.educationLevel, account.educationLevel),
+    location: pick(baseState.location, account.location),
+    teamName: pick(baseState.teamName, account.teamName),
+    teamMembers: pick(baseState.teamMembers, membersString),
+  };
+}
 
 /**
  * Reusable field wrapper rendering label, input control, helper text, and validation error.
@@ -59,28 +89,78 @@ export default function RegistrationForm({
   onError,
   onCancel,
 }) {
+  const { account, isUser } = useAuth();
+  const containerRef = useRef(null);
   const [formValues, setFormValues] = useState(() =>
-    createInitialFormState(initialCompetition)
+    applyProfileToForm(createInitialFormState(initialCompetition), account)
   );
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
 
-  // Sync form track if parent triggers modal with a different competition
   useEffect(() => {
-    setFormValues(createInitialFormState(initialCompetition));
+    if (isUser && account) {
+      setFormValues((prev) => applyProfileToForm(prev, account, false));
+    }
+  }, [isUser, account]);
+
+  // Sync form track if parent triggers a different competition without wiping common fields
+  useEffect(() => {
+    setFormValues((prev) =>
+      prev.competition === initialCompetition
+        ? prev
+        : { ...prev, competition: initialCompetition }
+    );
     setFieldErrors({});
     setSubmitError('');
     setConfirmation(null);
   }, [initialCompetition]);
 
+  // Keep confirmation card visible at the top of the container/modal instead of jumping down
+  useEffect(() => {
+    if (!confirmation) return;
+    const containerEl = containerRef.current;
+    if (!containerEl) return;
+
+    window.requestAnimationFrame(() => {
+      const modalScrollParent = containerEl.closest('[data-modal-scroll]');
+      if (modalScrollParent) {
+        modalScrollParent.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        containerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }, [confirmation]);
+
+  const scrollTargetIntoView = (fieldName) => {
+    const containerEl = containerRef.current;
+    if (!containerEl) return;
+
+    window.requestAnimationFrame(() => {
+      if (fieldName) {
+        const inputEl = containerEl.querySelector(`[name="${fieldName}"]`);
+        if (inputEl && typeof inputEl.scrollIntoView === 'function') {
+          inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          inputEl.focus?.({ preventScroll: true });
+          return;
+        }
+      }
+
+      const modalScrollParent = containerEl.closest('[data-modal-scroll]');
+      if (modalScrollParent) {
+        modalScrollParent.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        containerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  };
+
   const isExhibition = formValues.competition === 'exhibition';
   const isHackathon = formValues.competition === 'hackathon';
-  const isRobotics = formValues.competition === 'robotics';
-  const showPaymentReference =
-    formValues.paymentMethod === 'bank_transfer' ||
-    formValues.paymentMethod === 'mobile_wallet';
+  const showBankQr = formValues.paymentMethod === 'bank_qr';
+  const showCashNote = formValues.paymentMethod === 'cash';
+  const showPaymentReference = formValues.paymentMethod === 'bank_qr';
 
   const handleFieldChange = (event) => {
     const { name, type, value, checked } = event.target;
@@ -111,10 +191,18 @@ export default function RegistrationForm({
   };
 
   const handleResetForAnother = () => {
-    setFormValues(createInitialFormState(formValues.competition));
+    setFormValues(
+      applyProfileToForm(createInitialFormState(formValues.competition), account)
+    );
     setFieldErrors({});
     setSubmitError('');
     setConfirmation(null);
+  };
+
+  const handleReapplyProfile = () => {
+    if (!isUser || !account) return;
+    setFormValues((prev) => applyProfileToForm(prev, account, true));
+    setFieldErrors({});
   };
 
   const handleSubmit = async (event) => {
@@ -122,9 +210,11 @@ export default function RegistrationForm({
     setSubmitError('');
 
     const validationErrors = validateRegistrationForm(formValues);
-    if (Object.keys(validationErrors).length > 0) {
+    const errorKeys = Object.keys(validationErrors);
+    if (errorKeys.length > 0) {
       setFieldErrors(validationErrors);
       setSubmitError('Please fix the highlighted fields before submitting.');
+      scrollTargetIntoView(errorKeys[0]);
       return;
     }
 
@@ -151,8 +241,13 @@ export default function RegistrationForm({
 
       if (error.fieldErrors && typeof error.fieldErrors === 'object') {
         setFieldErrors((prev) => ({ ...prev, ...error.fieldErrors }));
+        const firstServerField = Object.keys(error.fieldErrors)[0];
+        scrollTargetIntoView(firstServerField);
       } else if (error.field) {
         setFieldErrors((prev) => ({ ...prev, [error.field]: message }));
+        scrollTargetIntoView(error.field);
+      } else {
+        scrollTargetIntoView();
       }
 
       onError?.(message);
@@ -164,7 +259,7 @@ export default function RegistrationForm({
   // --- Confirmation Success State ---
   if (confirmation) {
     return (
-      <div className="space-y-5 p-5 sm:p-7">
+      <div ref={containerRef} className="scroll-mt-28 space-y-5 p-5 sm:p-7">
         <div
           role="status"
           aria-live="polite"
@@ -192,10 +287,17 @@ export default function RegistrationForm({
           <button
             type="button"
             onClick={handleResetForAnother}
-            className="min-h-[46px] cursor-pointer rounded-full border border-[#cbd9e6] bg-white px-5 py-2.5 text-sm font-bold text-[#21486f] transition-colors hover:border-[#16877f] dark:border-[#2a457a] dark:bg-[#0c1b42] dark:text-[#dbe8ff] dark:hover:border-[#38e1ff]"
+            className="btn-glass min-h-[46px] cursor-pointer rounded-full px-5 py-2.5 text-sm font-bold"
           >
             Submit another entry
           </button>
+          <Link
+            to={isUser ? '/profile' : '/register'}
+            onClick={() => onCancel?.()}
+            className="btn-glass inline-flex min-h-[46px] items-center justify-center rounded-full px-5 py-2.5 text-sm font-bold"
+          >
+            {isUser ? 'View My Registrations' : 'Status Lookup'}
+          </Link>
           {onCancel && (
             <button
               type="button"
@@ -211,9 +313,73 @@ export default function RegistrationForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5 p-5 sm:p-7">
+    <form
+      ref={containerRef}
+      onSubmit={handleSubmit}
+      noValidate
+      className="scroll-mt-28 space-y-5 p-5 sm:p-7"
+    >
+      {/* Participant Profile Auto-Fill Banner */}
+      {isUser && account ? (
+        <div className="liquid-glass flex flex-col gap-3 rounded-2xl p-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-2.5">
+            <UserCheck size={18} className="mt-0.5 shrink-0 text-[#0e8599] dark:text-[#5eead4]" />
+            <div className="text-xs leading-relaxed text-[#2f4d68] dark:text-[#cbe7f7]">
+              <p className="font-bold text-[#0f2942] dark:text-[#ebf8ff]">
+                Profile linked: {account.fullName}
+              </p>
+              <p className="text-[#4b6982] dark:text-[#89b4cf]">
+                Your saved details are auto-filled below. Track this entry anytime in your profile.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleReapplyProfile}
+              className="btn-glass inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-bold"
+            >
+              <Sparkles size={13} />
+              Re-apply Profile
+            </button>
+            <Link
+              to="/profile"
+              onClick={() => onCancel?.()}
+              className="btn-glass inline-flex h-9 items-center rounded-full px-3.5 text-xs font-bold"
+            >
+              My Profile
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="liquid-glass flex flex-col gap-3 rounded-2xl p-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="text-xs leading-relaxed text-[#4b6982] dark:text-[#89b4cf]">
+            <p className="font-bold text-[#0f2942] dark:text-[#ebf8ff]">
+              Want auto-fill &amp; live registration tracking?
+            </p>
+            <p>Sign up or log in to save your team profile and view all submitted programs.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              to="/login"
+              onClick={() => onCancel?.()}
+              className="btn-glass inline-flex h-9 items-center rounded-full px-4 text-xs font-bold"
+            >
+              User Login
+            </Link>
+            <Link
+              to="/signup"
+              onClick={() => onCancel?.()}
+              className="btn-primary inline-flex h-9 items-center rounded-full px-4 text-xs font-bold text-white"
+            >
+              Sign Up
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Competition Track Selector */}
-      <div className="rounded-2xl border border-[#e2e9f0] bg-[#f7fafc] p-1.5 dark:border-[#1f3463] dark:bg-[#060f28]">
+      <div className="liquid-glass rounded-2xl p-1.5">
         <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
           {Object.entries(COMPETITION_LABELS).map(([key, label]) => {
             const active = formValues.competition === key;
@@ -222,10 +388,10 @@ export default function RegistrationForm({
                 key={key}
                 type="button"
                 onClick={() => handleTrackSwitch(key)}
-                className={`min-h-[44px] cursor-pointer rounded-xl px-4 py-2.5 text-left text-xs font-bold transition-all sm:text-sm ${
+                className={`min-h-[44px] cursor-pointer rounded-xl px-4 py-2.5 text-center text-xs font-bold transition-all sm:text-sm ${
                   active
-                    ? 'bg-[#174e91] text-white shadow-xs dark:bg-[#2254d1] dark:text-white'
-                    : 'text-[#53677f] hover:bg-white hover:text-[#172b46] dark:text-[#93a7cf] dark:hover:bg-[#0e204a] dark:hover:text-white'
+                    ? 'btn-primary text-white'
+                    : 'text-[#4b6982] hover:bg-white/60 hover:text-[#0f2942] dark:text-[#89b4cf] dark:hover:bg-[#0b3152]/70 dark:hover:text-white'
                 }`}
               >
                 {label}
@@ -395,7 +561,7 @@ export default function RegistrationForm({
 
       {/* Dynamic Competition-Specific Fieldset */}
       {isExhibition ? (
-        <fieldset className="rounded-2xl border border-[#e2e9f0] p-4 sm:p-5 dark:border-[#1f3463]">
+        <fieldset className="liquid-glass rounded-2xl p-4 sm:p-5">
           <legend className="px-2 text-sm font-extrabold text-[#203d5c] dark:text-[#eef4ff]">
             Project Exhibition / Model Making entry
           </legend>
@@ -504,7 +670,7 @@ export default function RegistrationForm({
           </div>
         </fieldset>
       ) : isHackathon ? (
-        <fieldset className="rounded-2xl border border-[#e2e9f0] p-4 sm:p-5 dark:border-[#1f3463]">
+        <fieldset className="liquid-glass rounded-2xl p-4 sm:p-5">
           <legend className="px-2 text-sm font-extrabold text-[#203d5c] dark:text-[#eef4ff]">
             Idea-verse 2026 ideathon entry
           </legend>
@@ -579,7 +745,7 @@ export default function RegistrationForm({
           </div>
         </fieldset>
       ) : (
-        <fieldset className="rounded-2xl border border-[#e2e9f0] p-4 sm:p-5 dark:border-[#1f3463]">
+        <fieldset className="liquid-glass rounded-2xl p-4 sm:p-5">
           <legend className="px-2 text-sm font-extrabold text-[#203d5c] dark:text-[#eef4ff]">
             Robotics competition entry
           </legend>
@@ -694,45 +860,131 @@ export default function RegistrationForm({
       )}
 
       {/* Payment Section */}
-      <fieldset className="rounded-2xl border border-[#e2e9f0] p-4 sm:p-5 dark:border-[#1f3463]">
-        <legend className="px-2 text-sm font-extrabold text-[#203d5c] dark:text-[#eef4ff]">
+      <fieldset className="liquid-glass rounded-2xl p-4 sm:p-5">
+        <legend className="px-2 text-sm font-extrabold text-[#0f2942] dark:text-[#ebf8ff]">
           Registration payment
         </legend>
-        <p className="mb-4 text-xs leading-relaxed text-[#53677f] dark:text-[#93a7cf]">
-          <strong className="text-[#203d5c] dark:text-white">
+        <p className="mb-4 text-xs leading-relaxed text-[#4b6982] dark:text-[#89b4cf]">
+          <strong className="text-[#0f2942] dark:text-white">
             Registration fee: NPR 2,000.
           </strong>{' '}
-          Cash, bank transfer and mobile wallet are available. Bank/wallet payment details and
-          the QR code will be shared shortly; please do not pay to unverified accounts.
+          Payment is accepted via <strong className="text-[#0f2942] dark:text-white">Cash / on-site</strong>{' '}
+          or <strong className="text-[#0f2942] dark:text-white">Bank QR</strong> only. Please verify the
+          official committee account details before confirming a QR transfer.
         </p>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField label="Preferred payment method *" error={fieldErrors.paymentMethod}>
-            <select
-              name="paymentMethod"
-              value={formValues.paymentMethod}
-              onChange={handleFieldChange}
-              required
-              className={`${INPUT_BASE_CLASS} ${
-                fieldErrors.paymentMethod
-                  ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                  : 'border-[#cbd9e6] dark:border-[#243d70]'
+        <div className="space-y-4">
+          <div>
+            <span className="mb-2 block text-[0.88rem] font-bold text-[#29445f] dark:text-[#d5e3ff]">
+              Payment method *
+            </span>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {REGISTRATION_OPTIONS.paymentMethods.map((opt) => {
+                const selected = formValues.paymentMethod === opt.value;
+                const Icon = opt.value === 'bank_qr' ? QrCode : Banknote;
+                const subtitle =
+                  opt.value === 'bank_qr'
+                    ? 'Scan official Bank QR below'
+                    : 'Pay NPR 2,000 at the venue desk';
+
+                return (
+                  <label
+                    key={opt.value}
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-all ${
+                      selected
+                        ? 'border-[#16877f] bg-[#f0f8f6] text-[#174e91] ring-2 ring-[#16877f]/25 dark:border-[#38e1ff] dark:bg-[#0f2652] dark:text-[#eef4ff] dark:ring-[#38e1ff]/30'
+                        : fieldErrors.paymentMethod
+                          ? 'border-[#b94a3b] bg-white hover:border-[#16877f] dark:border-[#ff8a80] dark:bg-[#0c1a3e]'
+                          : 'border-[#cbd9e6] bg-white hover:border-[#16877f]/70 dark:border-[#243d70] dark:bg-[#0c1a3e] dark:hover:border-[#38e1ff]/60'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value={opt.value}
+                      checked={selected}
+                      onChange={handleFieldChange}
+                      className="sr-only"
+                    />
+                    <span
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                        selected
+                          ? 'bg-[#16877f] text-white dark:bg-[#38e1ff] dark:text-[#041024]'
+                          : 'bg-[#edf4f8] text-[#174e91] dark:bg-[#142b5d] dark:text-[#9ec5ff]'
+                      }`}
+                    >
+                      <Icon size={18} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold text-[#203d5c] dark:text-[#eef4ff]">
+                        {opt.label}
+                      </span>
+                      <span className="block text-xs text-[#5d6e83] dark:text-[#93a7cf]">
+                        {subtitle}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            {fieldErrors.paymentMethod && (
+              <span
+                role="alert"
+                className="mt-1.5 block text-xs font-semibold text-[#b94a3b] dark:text-[#ff8a80]"
+              >
+                {fieldErrors.paymentMethod}
+              </span>
+            )}
+          </div>
+
+          {showBankQr ? (
+            <div
+              className={`flex flex-col items-center gap-4 rounded-2xl border p-4 sm:flex-row sm:items-start ${
+                showPaymentReference
+                  ? 'border-[#0e8599]/60 bg-[#ebf9fa]/80 dark:border-[#5eead4]/50 dark:bg-[#083047]/80'
+                  : 'border-[#cfe3f0] bg-white/60 dark:border-[#1c4b75] dark:bg-[#051d36]/70'
               }`}
             >
-              <option value="">Select a payment method</option>
-              {REGISTRATION_OPTIONS.paymentMethods.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </FormField>
+              <div className="shrink-0 rounded-2xl border border-[#cfe3f0] bg-white p-2.5 shadow-xs">
+                <img
+                  src="/payment-qr.svg"
+                  alt="Official PRATIGYA 2.0 Bank QR code for NPR 2,000 registration fee"
+                  className="h-40 w-40 object-contain"
+                />
+              </div>
+
+              <div className="space-y-2 text-center sm:text-left">
+                <span className="inline-block rounded-full bg-[#e0f4f5] px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider text-[#0e8599] uppercase dark:bg-[#0a364d] dark:text-[#5eead4]">
+                  Bank QR · NPR 2,000
+                </span>
+                <h4 className="font-display text-base font-bold text-[#0f2942] dark:text-[#ebf8ff]">
+                  Scan Bank QR to pay registration fee
+                </h4>
+                <ul className="space-y-1 text-xs leading-relaxed text-[#4b6982] dark:text-[#89b4cf]">
+                  <li>• Scan using your mobile banking or ConnectIPS app.</li>
+                  <li>• Include your <strong className="text-[#0f2942] dark:text-white">Team Name</strong> in the payment remarks.</li>
+                  <li>• Confirm the official SOES / PRATIGYA 2.0 account name before paying.</li>
+                </ul>
+              </div>
+            </div>
+          ) : showCashNote ? (
+            <div className="rounded-xl border border-[#cfe3f0] bg-white/60 px-4 py-3 text-xs leading-relaxed text-[#2f4d68] dark:border-[#1c4b75] dark:bg-[#051d36]/70 dark:text-[#cbe7f7]">
+              <strong className="text-[#0f2942] dark:text-white">Cash / on-site selected:</strong>{' '}
+              Complete your registration now and pay <strong>NPR 2,000</strong> in cash at the
+              SOES / PRATIGYA 2.0 registration desk using your confirmation code.
+            </div>
+          ) : (
+            <p className="rounded-xl border border-dashed border-[#b6d5ea] bg-white/45 px-4 py-3 text-xs text-[#4b6982] dark:border-[#1e4a73] dark:bg-[#051d36]/55 dark:text-[#89b4cf]">
+              Select <strong>Cash / on-site</strong> or <strong>Bank QR</strong> above to view
+              payment instructions (the Bank QR code will appear when Bank QR is selected).
+            </p>
+          )}
 
           {showPaymentReference && (
             <FormField
-              label="Transaction / reference number"
+              label="Bank QR transaction / reference number"
               error={fieldErrors.paymentReference}
-              help="Optional. Add this after using the official bank or wallet instructions."
+              help="Optional. Add the transaction reference after scanning the Bank QR."
               full
             >
               <input
@@ -740,7 +992,7 @@ export default function RegistrationForm({
                 value={formValues.paymentReference}
                 onChange={handleFieldChange}
                 maxLength={120}
-                placeholder="Enter the reference if you have already paid"
+                placeholder="Enter Bank QR reference / transaction ID if already paid"
                 className={`${INPUT_BASE_CLASS} border-[#cbd9e6] dark:border-[#243d70]`}
               />
             </FormField>
@@ -780,7 +1032,7 @@ export default function RegistrationForm({
             type="button"
             onClick={onCancel}
             disabled={isSubmitting}
-            className="min-h-[46px] cursor-pointer rounded-full border border-[#cbd9e6] bg-white px-6 py-3 text-sm font-bold text-[#21486f] transition-colors hover:border-[#16877f] disabled:opacity-50 dark:border-[#2a457a] dark:bg-[#0c1b42] dark:text-[#dbe8ff] dark:hover:border-[#38e1ff]"
+            className="btn-glass min-h-[46px] cursor-pointer rounded-full px-6 py-3 text-sm font-bold disabled:opacity-50"
           >
             Cancel
           </button>

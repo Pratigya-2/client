@@ -8,6 +8,10 @@ import { useScrollReveal } from './hooks/useScrollReveal.js';
 import { useTheme } from './hooks/useTheme.js';
 import { useToast } from './hooks/useToast.js';
 import AboutPage from './pages/AboutPage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
+import AuthPage from './pages/AuthPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
+import WaterSurfaceCanvas from './components/WaterSurfaceCanvas.jsx';
 import CompetitionsPage from './pages/CompetitionsPage.jsx';
 import GalleryPage from './pages/GalleryPage.jsx';
 import HomePage from './pages/HomePage.jsx';
@@ -67,9 +71,10 @@ export default function App() {
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      {/* Subtle fixed ambient background & dark-mode engineering grid */}
+      {/* Liquid glacial / deep pelagic ambient background & interactive water ripples */}
       <div aria-hidden="true" className="page-backdrop" />
       <div aria-hidden="true" className="page-grid-overlay" />
+      <WaterSurfaceCanvas />
 
       {/* Fixed top scroll-progress bar */}
       <div
@@ -108,6 +113,53 @@ export default function App() {
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/sponsors" element={<SponsorsPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route
+            path="/login"
+            element={
+              <AuthPage
+                pageType="login"
+                onSuccess={handleSuccessToast}
+                onError={handleErrorToast}
+              />
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <AuthPage
+                pageType="signup"
+                onSuccess={handleSuccessToast}
+                onError={handleErrorToast}
+              />
+            }
+          />
+          <Route
+            path="/auth"
+            element={
+              <AuthPage
+                onSuccess={handleSuccessToast}
+                onError={handleErrorToast}
+              />
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProfilePage
+                onSuccess={handleSuccessToast}
+                onError={handleErrorToast}
+              />
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <AdminPage
+                onSuccess={handleSuccessToast}
+                onError={handleErrorToast}
+              />
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -12,7 +12,7 @@ export default function SponsorsPage() {
         eyebrow="PARTNER WITH US"
         title="Sponsorship Opportunities"
         description="Collaborate with the School of Engineering, Far Western University to connect with students, faculty, and engineering innovators across Nepal."
-        badge="PARTNERSHIPS // 06 TIERS"
+        badge="Partnerships · 6 Tiers"
         currentLabel="Sponsors"
       />
 

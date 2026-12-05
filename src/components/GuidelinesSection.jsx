@@ -12,13 +12,13 @@ export default function GuidelinesSection() {
         description="Use this overview to start preparing. The organizing committee will publish confirmed rules and logistics before registration opens."
       />
 
-      <div className="rv grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-[#e2e9f0] bg-[#e2e9f0] md:grid-cols-3 dark:border-[#1f3463] dark:bg-[#1f3463]">
+      <div className="rv grid grid-cols-1 gap-4 md:grid-cols-3">
         {GUIDELINE_GROUPS.map((group) => (
           <div
             key={group.title}
-            className="bg-white p-6 transition-colors duration-200 hover:bg-[#f5f9fb] sm:p-7 dark:bg-[#08122e]/92 dark:hover:bg-[#102454]"
+            className="liquid-glass liquid-glass-hover rounded-3xl p-6 sm:p-7"
           >
-            <h4 className="font-display mb-3 text-lg font-bold text-[#203d5c] dark:text-[#eef4ff]">
+            <h4 className="font-display mb-3 text-lg font-bold text-[#0f2942] dark:text-[#ebf8ff]">
               {group.title}
             </h4>
             <ul className="space-y-2.5">
@@ -27,15 +27,15 @@ export default function GuidelinesSection() {
                 return (
                   <li
                     key={item}
-                    className="relative pl-6 text-[0.91rem] leading-relaxed text-[#3f566f] dark:text-[#c9dbff]"
+                    className="relative pl-6 text-[0.91rem] leading-relaxed text-[#4b6982] dark:text-[#cbe7f7]"
                   >
                     <span
                       aria-hidden="true"
-                      className="absolute top-2.5 left-0.5 h-2 w-2 rounded-[2px] bg-[#16877f] dark:bg-gradient-to-br dark:from-[#3b82ff] dark:to-[#38e1ff]"
+                      className="absolute top-2.5 left-0.5 h-2 w-2 rounded-[2px] bg-[#0e8599] dark:bg-gradient-to-br dark:from-[#38bdf8] dark:to-[#5eead4]"
                     />
                     {prefix}
                     {hasTba !== undefined && (
-                      <span className="font-semibold text-[#65798b] dark:text-[#38e1ff]">
+                      <span className="font-semibold text-[#0e8599] dark:text-[#5eead4]">
                         To be announced
                       </span>
                     )}

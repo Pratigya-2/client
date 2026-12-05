@@ -10,7 +10,7 @@ export const NAV_LINKS = [
   { label: 'Programme', to: '/programme' },
   { label: 'Gallery', to: '/gallery' },
   { label: 'Sponsors', to: '/sponsors' },
-  { label: 'About & FAQ', to: '/about' },
+  { label: 'About', to: '/about' },
 ];
 
 export const HERO_CHIPS = [
@@ -299,7 +299,7 @@ export const GUIDELINE_GROUPS = [
     items: [
       'Target showcase launch: February 1, 2027 (official schedule details to be confirmed)',
       'Venue and schedule: see the Programme page; schedule PDF coming soon.',
-      'Registration fee: NPR 2,000. Payment instructions and QR code will be announced.',
+      'Registration fee: NPR 2,000 (payable via Cash / on-site or the Bank QR shown in the registration form).',
     ],
   },
 ];
@@ -393,7 +393,7 @@ export const FAQ_ITEMS = [
   {
     question: 'What is the registration fee and how can I pay?',
     answer:
-      'The registration fee is NPR 2,000. Cash, bank transfer and mobile wallet are available. Official bank/wallet instructions and the QR code will be shared shortly; do not pay to unverified accounts.',
+      'The registration fee is NPR 2,000. Two payment options are available: Cash / on-site at the organizing desk or Bank QR directly inside the registration form. Verify the official committee account name before confirming your Bank QR payment.',
   },
   {
     question: 'When and where is the event?',
@@ -428,7 +428,7 @@ export const CONTACT_CARDS = [
       // { label: 'societyofengineeringstudent@gmail.com', href: 'mailto:societyofengineeringstudent@gmail.com' },
       { label: 'pratigya@fwu.edu.np', href: 'mailto:pratigya@fwu.edu.np' },
     ],
-    action: { label: 'Send an email', href: 'mailto:societyofengineeringstudent@gmail.com' },
+    action: { label: 'Send an email', href: 'mailto:pratigya@fwu.edu.np' },
   },
   {
     title: 'Phone enquiries',
@@ -503,7 +503,6 @@ export const REGISTRATION_OPTIONS = {
   ],
   paymentMethods: [
     { value: 'cash', label: 'Cash / on-site' },
-    { value: 'bank_transfer', label: 'Bank transfer' },
-    { value: 'mobile_wallet', label: 'Mobile wallet' },
+    { value: 'bank_qr', label: 'Bank QR' },
   ],
 };

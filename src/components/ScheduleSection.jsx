@@ -19,24 +19,24 @@ export default function ScheduleSection() {
         {/* Official PDF Status Card */}
         <TiltCard
           maxTilt={3.5}
-          className="rv flex flex-col justify-between rounded-3xl border border-[#e0e7ef] bg-white p-6 shadow-[0_8px_28px_rgba(24,49,78,0.045)] sm:p-8 dark:border-[#1f3463] dark:bg-[#08122e]/82 dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)]"
+          className="rv liquid-glass liquid-glass-hover flex flex-col justify-between rounded-3xl p-6 sm:p-8"
         >
           <div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#dce5ef] bg-[#f4f7fb] px-3.5 py-1 font-mono text-[11px] font-bold tracking-wider text-[#174e91] uppercase dark:border-[#243d70] dark:bg-[#0b193d] dark:text-[#38e1ff]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#cfe3f0] bg-white/80 px-3.5 py-1 font-mono text-[11px] font-bold tracking-wider text-[#0f5da8] uppercase dark:border-[#1e4a73] dark:bg-[#062440]/80 dark:text-[#5eead4]">
                 <FileText size={14} />
-                OFFICIAL PDF // PENDING RELEASE
+                Official PDF · Pending Release
               </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16877f] dark:text-[#38e1ff]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0e8599] dark:text-[#5eead4]">
                 <Clock size={14} />
                 Target: Feb 1, 2027
               </span>
             </div>
 
-            <h4 className="font-display mb-2 text-xl font-bold text-[#203d5c] dark:text-[#eef4ff]">
+            <h4 className="font-display mb-2 text-xl font-bold text-[#0f2942] dark:text-[#ebf8ff]">
               PRATIGYA 2.0 · Official Schedule Document
             </h4>
-            <p className="mb-6 text-[0.94rem] leading-relaxed text-[#5d6e83] dark:text-[#93a7cf]">
+            <p className="mb-6 text-[0.94rem] leading-relaxed text-[#4b6982] dark:text-[#89b4cf]">
               Detailed session timings, hall allocations for Project Exhibition, Idea-verse 2026
               pitch slots, and Robotics arena inspection windows are coming soon. Please check
               back for the official downloadable PDF.
@@ -48,7 +48,7 @@ export default function ScheduleSection() {
               type="button"
               disabled
               aria-disabled="true"
-              className="inline-flex min-h-[44px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#cbd9e6] bg-white px-7 py-3 text-sm font-bold text-[#21486f] opacity-60 sm:w-auto dark:border-[#2a457a] dark:bg-[#0c1b42] dark:text-[#c9dbff]"
+              className="btn-glass inline-flex h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full px-6 text-sm font-bold opacity-60 sm:w-auto"
             >
               <FileText size={16} />
               Schedule PDF coming soon
@@ -57,7 +57,7 @@ export default function ScheduleSection() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#cbd9e6] bg-[#f4f7fb] px-5 py-3 text-sm font-bold text-[#21486f] transition-colors hover:border-[#16877f] sm:w-auto dark:border-[#2a457a] dark:bg-[#0d1d46] dark:text-[#dbe8ff] dark:hover:border-[#38e1ff]"
+              className="btn-glass inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-sm font-bold sm:w-auto"
             >
               <Printer size={15} />
               Print programme brief
@@ -66,32 +66,32 @@ export default function ScheduleSection() {
         </TiltCard>
 
         {/* Compact Phase Breakdown Preview */}
-        <div className="rv rounded-3xl border border-[#e0e7ef] bg-gradient-to-br from-[#f6f9fc] to-white p-6 shadow-[0_8px_28px_rgba(24,49,78,0.04)] sm:p-7 dark:border-[#1f3463] dark:from-[#0b193d]/85 dark:to-[#08122e]/90">
-          <p className="mb-4 font-mono text-[11px] font-bold tracking-[0.16em] text-[#16877f] uppercase dark:text-[#38e1ff]">
-            PROVISIONAL FLOW OUTLINE
+        <div className="rv liquid-glass rounded-3xl p-6 sm:p-7">
+          <p className="mb-4 font-mono text-[11px] font-bold tracking-[0.16em] text-[#0e8599] uppercase dark:text-[#5eead4]">
+            Provisional Flow Outline
           </p>
           <ol className="space-y-4">
-            <li className="border-l-2 border-[#16877f] pl-4 dark:border-[#38e1ff]">
-              <span className="block text-xs font-bold text-[#5d6e83] uppercase dark:text-[#93a7cf]">
+            <li className="border-l-2 border-[#0e8599] pl-4 dark:border-[#5eead4]">
+              <span className="block text-xs font-bold text-[#4b6982] uppercase dark:text-[#89b4cf]">
                 Phase 01 · Opening &amp; Dialogue
               </span>
-              <strong className="font-display text-sm font-bold text-[#203d5c] dark:text-[#eef4ff]">
+              <strong className="font-display text-sm font-bold text-[#0f2942] dark:text-[#ebf8ff]">
                 Panel Discussion &amp; Technical Orientation
               </strong>
             </li>
-            <li className="border-l-2 border-[#174e91] pl-4 dark:border-[#3b82ff]">
-              <span className="block text-xs font-bold text-[#5d6e83] uppercase dark:text-[#93a7cf]">
+            <li className="border-l-2 border-[#0f5da8] pl-4 dark:border-[#38bdf8]">
+              <span className="block text-xs font-bold text-[#4b6982] uppercase dark:text-[#89b4cf]">
                 Phase 02 · Competitive Showcase
               </span>
-              <strong className="font-display text-sm font-bold text-[#203d5c] dark:text-[#eef4ff]">
+              <strong className="font-display text-sm font-bold text-[#0f2942] dark:text-[#ebf8ff]">
                 TechNova 2026 · BUILDX 2026 · Robotics · Engineering Darpan
               </strong>
             </li>
-            <li className="border-l-2 border-[#b58b35] pl-4 dark:border-[#e6c57d]">
-              <span className="block text-xs font-bold text-[#5d6e83] uppercase dark:text-[#93a7cf]">
+            <li className="border-l-2 border-[#b58b35] pl-4 dark:border-[#fbbf24]">
+              <span className="block text-xs font-bold text-[#4b6982] uppercase dark:text-[#89b4cf]">
                 Phase 03 · Finale
               </span>
-              <strong className="font-display text-sm font-bold text-[#203d5c] dark:text-[#eef4ff]">
+              <strong className="font-display text-sm font-bold text-[#0f2942] dark:text-[#ebf8ff]">
                 Engineering Darpan Launch, Awards &amp; Grand Closing Ceremony
               </strong>
             </li>

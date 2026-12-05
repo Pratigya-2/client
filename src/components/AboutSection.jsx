@@ -12,7 +12,7 @@ export default function AboutSection() {
         <div className="rv">
           <SectionHeader title="A national stage for young engineers" className="mb-5 sm:mb-6" />
 
-          <div className="space-y-4 text-[0.95rem] leading-relaxed text-[#5d6e83] sm:text-[0.98rem] dark:text-[#93a7cf]">
+          <div className="space-y-4 text-[0.95rem] leading-relaxed text-[#4b6982] sm:text-[0.98rem] dark:text-[#89b4cf]">
             <p>
               प्रतिज्ञा 2.0 is the second edition of the annual student-focused initiative of
               the Society of Engineering Students (SOES), organized at Far Western University.
@@ -33,20 +33,20 @@ export default function AboutSection() {
           </div>
         </div>
 
-        {/* Hairline 2x2 Pillar Grid */}
-        <div className="rv grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-[#e2e9f0] bg-[#e2e9f0] sm:grid-cols-2 dark:border-[#1f3463] dark:bg-[#1f3463]">
+        {/* Liquid-Glass 2x2 Pillar Grid */}
+        <div className="rv grid grid-cols-1 gap-4 sm:grid-cols-2">
           {ABOUT_PILLARS.map((pillar) => (
             <div
               key={pillar.title}
-              className="bg-white p-6 transition-colors duration-200 hover:bg-[#f5f9fb] sm:p-7 dark:bg-[#08122e]/92 dark:hover:bg-[#102454]"
+              className="liquid-glass liquid-glass-hover rounded-3xl p-6 sm:p-7"
             >
-              <b className="mb-2 block text-2xl text-[#16877f] dark:text-[#38e1ff]">
+              <b className="mb-2 block text-2xl text-[#0e8599] dark:text-[#5eead4]">
                 {pillar.symbol}
               </b>
-              <h4 className="font-display mb-1.5 text-[1.08rem] font-bold text-[#203d5c] dark:text-[#eef4ff]">
+              <h4 className="font-display mb-1.5 text-[1.08rem] font-bold text-[#0f2942] dark:text-[#ebf8ff]">
                 {pillar.title}
               </h4>
-              <p className="text-[0.9rem] text-[#5d6e83] dark:text-[#93a7cf]">
+              <p className="text-[0.9rem] text-[#4b6982] dark:text-[#89b4cf]">
                 {pillar.description}
               </p>
             </div>

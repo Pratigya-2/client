@@ -12,7 +12,7 @@ export default function GalleryPage() {
         eyebrow="ARCHIVE · 2079 BS"
         title="PRATIGYA Season 1 Gallery"
         description="Look back at the project demonstrations, civil engineering models, and official Engineering Darpan moments from PRATIGYA Season 1 at Far Western University."
-        badge="ARCHIVE // 07 HIGHLIGHTS"
+        badge="Archive · 7 Highlights"
         currentLabel="Gallery"
       />
 

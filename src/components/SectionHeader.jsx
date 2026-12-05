@@ -13,7 +13,7 @@ export default function SectionHeader({
     <div className={`rv mb-7 max-w-2xl sm:mb-8 ${className}`}>
       <span
         aria-hidden="true"
-        className="mb-3.5 block h-[3px] w-11 rounded-full bg-[#16877f] dark:bg-gradient-to-r dark:from-[#3b82ff] dark:to-[#38e1ff]"
+        className="mb-3.5 block h-[3px] w-11 rounded-full bg-gradient-to-r from-[#0f5da8] to-[#0e8599] dark:from-[#38bdf8] dark:to-[#2dd4bf]"
       />
       {eyebrow && (
         <span
@@ -22,11 +22,11 @@ export default function SectionHeader({
           {eyebrow}
         </span>
       )}
-      <h3 className="font-display text-[clamp(1.7rem,4.5vw,3rem)] leading-[1.14] font-bold text-[#193b5d] dark:text-[#eef4ff]">
+      <h3 className="font-display text-[clamp(1.7rem,4.5vw,3rem)] leading-[1.14] font-bold text-[#0f2942] dark:text-[#ebf8ff]">
         {title}
       </h3>
       {description && (
-        <p className="mt-3 text-[0.95rem] leading-relaxed text-[#5d6e83] sm:text-base dark:text-[#93a7cf]">
+        <p className="mt-3 text-[0.95rem] leading-relaxed text-[#4b6982] sm:text-base dark:text-[#9cc7de]">
           {description}
         </p>
       )}

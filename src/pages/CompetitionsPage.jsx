@@ -37,10 +37,10 @@ export default function CompetitionsPage({ onOpenRegistration }) {
   return (
     <div className="page-enter">
       <PageHeader
-        eyebrow="COMPETITIONS & THEMES"
+        eyebrow="Competitions & Themes"
         title="Competitions & Official Themes"
         description="Explore all three national competition tracks — Project Exhibition & Model Making Competition, Idea-verse 2026, and Robotics — along with their complete theme domains."
-        badge="TRACKS // 03 NATIONAL OPEN"
+        badge="3 National Open Tracks"
         currentLabel="Competitions"
       />
 
@@ -48,7 +48,7 @@ export default function CompetitionsPage({ onOpenRegistration }) {
 
       {/* Interactive Track Theme Filter */}
       <section className="mx-auto max-w-[1200px] px-[5vw] pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#dce5ef] bg-white p-3 shadow-xs dark:border-[#1f3463] dark:bg-[#08122e]/85">
+        <div className="liquid-glass flex flex-wrap items-center justify-between gap-4 rounded-3xl p-3">
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter competition themes">
             {TRACK_TABS.map((tab) => {
               const active = activeTrack === tab.id;
@@ -59,10 +59,10 @@ export default function CompetitionsPage({ onOpenRegistration }) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleTrackChange(tab.id)}
-                  className={`min-h-[42px] cursor-pointer rounded-full px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+                  className={`h-10 cursor-pointer rounded-full px-4 text-xs font-bold transition-all sm:text-sm ${
                     active
-                      ? 'bg-[#174e91] text-white shadow-xs dark:bg-[#2254d1]'
-                      : 'bg-[#f4f7fb] text-[#53677f] hover:bg-[#e8f0f7] hover:text-[#172b46] dark:bg-[#0c1b42] dark:text-[#93a7cf] dark:hover:text-white'
+                      ? 'btn-primary text-white shadow-xs'
+                      : 'btn-glass'
                   }`}
                 >
                   {tab.label}
@@ -73,7 +73,7 @@ export default function CompetitionsPage({ onOpenRegistration }) {
 
           <Link
             to={activeTrack === 'all' ? '/register' : `/register?track=${activeTrack}`}
-            className="btn-primary inline-flex min-h-[42px] items-center justify-center rounded-full px-5 py-2 text-xs font-bold text-white sm:text-sm"
+            className="btn-primary inline-flex h-10 items-center justify-center rounded-full px-5 text-xs font-bold text-white sm:text-sm"
           >
             Proceed to registration
           </Link>

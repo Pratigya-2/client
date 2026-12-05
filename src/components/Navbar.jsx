@@ -1,18 +1,32 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import {
+  ChevronDown,
+  LogIn,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  User,
+  UserCheck,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { NAV_LINKS } from '../data/festData.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
 /**
- * Floating pill navigation bar supporting multi-page React Router navigation,
- * desktop active route pills, and a touch-friendly mobile/tablet drawer
- * with Light/Dark/System theme controls.
+ * Floating liquid-glass navigation bar supporting multi-page React Router navigation,
+ * theme switching, and role-aware User/Admin account access menu.
  */
 export default function Navbar({ isScrolled, theme, systemTheme, onChangeTheme }) {
+  const navigate = useNavigate();
+  const { account, isAuthenticated, isAdmin, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef(null);
 
-  // Close drawer on Escape and prevent background scroll on narrow mobile screens
+  // Close mobile drawer on Escape and prevent background scroll on narrow mobile screens
   useEffect(() => {
     if (!menuOpen) return undefined;
 
@@ -35,7 +49,44 @@ export default function Navbar({ isScrolled, theme, systemTheme, onChangeTheme }
     };
   }, [menuOpen]);
 
+  // Close account dropdown on outside pointer click or Escape
+  useEffect(() => {
+    if (!accountMenuOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target)) {
+        setAccountMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setAccountMenuOpen(false);
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [accountMenuOpen]);
+
   const closeMenu = () => setMenuOpen(false);
+  const closeAccountMenu = () => setAccountMenuOpen(false);
+
+  const handleLogout = () => {
+    logout();
+    closeAccountMenu();
+    closeMenu();
+    navigate('/');
+  };
+
+  const firstName =
+    account?.fullName?.trim()?.split(/\s+/)[0] ||
+    (isAdmin ? 'Admin' : 'Account');
 
   return (
     <>
@@ -44,30 +95,33 @@ export default function Navbar({ isScrolled, theme, systemTheme, onChangeTheme }
         <div
           aria-hidden="true"
           onClick={closeMenu}
-          className="fixed inset-0 z-30 bg-[#0f233a]/30 backdrop-blur-[2px] lg:hidden dark:bg-black/55"
+          className="fixed inset-0 z-30 bg-[#04192e]/35 backdrop-blur-[3px] lg:hidden dark:bg-black/60"
         />
       )}
 
       <nav
         aria-label="Primary navigation"
-        className={`fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-40 flex w-[min(1240px,calc(100%-20px))] -translate-x-1/2 items-center justify-between gap-2 rounded-full border py-2 pr-2.5 pl-4 backdrop-blur-xl transition-all duration-300 sm:w-[min(1240px,calc(100%-28px))] sm:py-2.5 sm:pr-3 sm:pl-5 ${
+        className={`liquid-glass fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-40 flex w-[min(1240px,calc(100%-20px))] -translate-x-1/2 items-center justify-between gap-2 rounded-full py-2 pr-2.5 pl-4 transition-all duration-300 sm:w-[min(1240px,calc(100%-28px))] sm:py-2.5 sm:pr-3 sm:pl-5 ${
           isScrolled
-            ? 'border-[#dbe4ed] bg-white/98 shadow-[0_8px_26px_rgba(24,49,78,0.12)] dark:border-[#243d70] dark:bg-[#060e26]/90 dark:shadow-[0_14px_44px_rgba(0,0,0,0.55)]'
-            : 'border-[#dbe4ed] bg-white/95 shadow-[0_6px_24px_rgba(24,49,78,0.08)] dark:border-[#243d70]/80 dark:bg-[#060e26]/70 dark:shadow-[0_10px_34px_rgba(0,0,0,0.35)]'
+            ? 'shadow-[0_14px_38px_rgba(14,116,144,0.16)] dark:shadow-[0_18px_50px_rgba(1,10,22,0.7)]'
+            : ''
         }`}
       >
         <Link
           to="/"
           className="flex shrink-0 items-center gap-2"
-          onClick={closeMenu}
+          onClick={() => {
+            closeMenu();
+            closeAccountMenu();
+          }}
         >
           <span
-            className="bg-gradient-to-r from-[#173e70] to-[#16877f] bg-clip-text text-lg font-extrabold text-transparent sm:text-xl dark:from-white dark:to-[#38e1ff]"
+            className="bg-gradient-to-r from-[#0f5da8] to-[#0e8599] bg-clip-text text-lg font-extrabold text-transparent sm:text-xl dark:from-[#e0f2fe] dark:to-[#5eead4]"
             style={{ fontFamily: 'var(--font-devanagari)' }}
           >
             प्रतिज्ञा 2.0
           </span>
-          <span className="hidden rounded-full border border-[#dce5ef] bg-[#f4f7fb] px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#174e91] sm:inline-block dark:border-[#243d70] dark:bg-[#0b193d] dark:text-[#38e1ff]">
+          <span className="hidden rounded-full border border-[#cfe3f0] bg-white/75 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#0f5da8] sm:inline-block dark:border-[#1e4a73] dark:bg-[#082442]/80 dark:text-[#5eead4]">
             FWU
           </span>
         </Link>
@@ -82,45 +136,143 @@ export default function Navbar({ isScrolled, theme, systemTheme, onChangeTheme }
               className={({ isActive }) =>
                 `rounded-full px-3.5 py-1.5 text-[0.84rem] font-semibold whitespace-nowrap transition-all ${
                   isActive
-                    ? 'bg-[#edf4f8] text-[#174e91] dark:bg-[#132b61] dark:text-[#38e1ff]'
-                    : 'text-[#53677f] hover:bg-[#f4f7fb] hover:text-[#172b46] dark:text-[#93a7cf] dark:hover:bg-[#0d1d46] dark:hover:text-white'
+                    ? 'bg-[#e0f2fe]/85 text-[#0f5da8] shadow-xs dark:bg-[#0c3559]/85 dark:text-[#5eead4]'
+                    : 'text-[#395570] hover:bg-white/60 hover:text-[#0f2942] dark:text-[#9ac3df] dark:hover:bg-[#0b3152]/65 dark:hover:text-white'
                 }`
               }
             >
               {link.label}
             </NavLink>
           ))}
-
-          <div className="ml-2 flex items-center gap-2">
-            <ThemeToggle
-              theme={theme}
-              systemTheme={systemTheme}
-              onChangeTheme={onChangeTheme}
-              variant="dropdown"
-            />
-            <Link
-              to="/register"
-              className="btn-primary inline-flex shrink-0 items-center justify-center rounded-full px-4 py-2 text-[0.83rem] font-bold whitespace-nowrap text-white"
-            >
-              Register now
-            </Link>
-          </div>
         </div>
 
-        {/* Mobile & Tablet Action Cluster (< 1024px) */}
-        <div className="flex items-center gap-2 lg:hidden">
+        {/* Right Action Cluster: Theme, Account Icon Menu, Register CTA (desktop), Menu (mobile) */}
+        <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle
             theme={theme}
             systemTheme={systemTheme}
             onChangeTheme={onChangeTheme}
             variant="dropdown"
           />
+
+          {/* Logged-out: direct Login button | Logged-in: Profile or Admin icon menu */}
+          {!isAuthenticated ? (
+            <Link
+              to="/login"
+              className="btn-glass inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-bold"
+            >
+              <LogIn size={15} className="shrink-0 text-[#0f5da8] dark:text-[#5eead4]" />
+              <span>Login</span>
+            </Link>
+          ) : (
+            <div ref={accountMenuRef} className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={accountMenuOpen}
+                aria-label={`Menu for ${isAdmin ? 'Committee Admin' : account.fullName}`}
+                onClick={() => {
+                  setAccountMenuOpen((prev) => !prev);
+                  setMenuOpen(false);
+                }}
+                className="btn-glass inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border-[#0e8599]/40 px-3 text-xs font-bold text-[#0f5da8] dark:border-[#5eead4]/45 dark:text-[#5eead4]"
+              >
+                {isAdmin ? (
+                  <ShieldCheck size={16} className="shrink-0 text-[#0e8599] dark:text-[#5eead4]" />
+                ) : (
+                  <UserCheck size={16} className="shrink-0 text-[#0e8599] dark:text-[#5eead4]" />
+                )}
+                <span className="hidden max-w-[90px] truncate sm:inline">
+                  {firstName}
+                </span>
+                <ChevronDown
+                  size={13}
+                  className={`shrink-0 transition-transform duration-200 ${
+                    accountMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {accountMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Session menu"
+                  className="liquid-glass absolute right-0 z-50 mt-2.5 w-64 overflow-hidden rounded-2xl bg-white/94 p-2 shadow-[0_18px_48px_rgba(15,75,122,0.18)] dark:bg-[#061e36]/95 dark:shadow-[0_22px_58px_rgba(1,10,22,0.78)]"
+                >
+                  <div className="mb-1.5 rounded-xl bg-[#f0f8fc]/90 px-3 py-2.5 dark:bg-[#0a2c4a]/80">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-sm font-bold text-[#0f2942] dark:text-[#ebf8ff]">
+                        {isAdmin ? 'Committee Admin' : account.fullName}
+                      </p>
+                      <span className="shrink-0 rounded-full bg-[#e0f2fe] px-2 py-0.5 text-[10px] font-bold uppercase text-[#0f5da8] dark:bg-[#0e426b] dark:text-[#5eead4]">
+                        {isAdmin ? 'Admin' : 'User'}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-[#4b6982] dark:text-[#89b4cf]">
+                      {account.email}
+                    </p>
+                  </div>
+
+                  {isAdmin ? (
+                    <Link
+                      to="/admin"
+                      onClick={closeAccountMenu}
+                      className="flex min-h-[42px] items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-[#0f2942] transition-colors hover:bg-[#e0f2fe]/70 dark:text-[#dff4ff] dark:hover:bg-[#0c3559]"
+                    >
+                      <ShieldCheck size={16} className="text-[#0e8599] dark:text-[#5eead4]" />
+                      <span>Admin Dashboard</span>
+                    </Link>
+                  ) : (
+                    <>
+                      <Link
+                        to="/profile"
+                        onClick={closeAccountMenu}
+                        className="flex min-h-[42px] items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-[#0f2942] transition-colors hover:bg-[#e0f2fe]/70 dark:text-[#dff4ff] dark:hover:bg-[#0c3559]"
+                      >
+                        <User size={16} className="text-[#0e8599] dark:text-[#5eead4]" />
+                        <span>My Profile &amp; Registrations</span>
+                      </Link>
+                      <Link
+                        to="/register"
+                        onClick={closeAccountMenu}
+                        className="flex min-h-[42px] items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-[#0f2942] transition-colors hover:bg-[#e0f2fe]/70 dark:text-[#dff4ff] dark:hover:bg-[#0c3559]"
+                      >
+                        <UserPlus size={16} className="text-[#0f5da8] dark:text-[#38bdf8]" />
+                        <span>Register a Team</span>
+                      </Link>
+                    </>
+                  )}
+
+                  <div className="my-1 border-t border-[#d8eaf6] dark:border-[#1c4b75]" />
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex min-h-[42px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#b94a3b] transition-colors hover:bg-[#fdf2f0] dark:text-[#ff9c90] dark:hover:bg-[#311215]/70"
+                  >
+                    <LogOut size={16} />
+                    <span>Log out</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          <Link
+            to="/register"
+            className="btn-primary hidden h-10 shrink-0 items-center justify-center rounded-full px-4 text-[0.83rem] font-bold whitespace-nowrap text-white lg:inline-flex"
+          >
+            Register now
+          </Link>
+
           <button
             type="button"
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[#d7e2eb] bg-[#f4f7fb] text-[#234762] transition-colors hover:border-[#16877f] dark:border-[#264278] dark:bg-[#0b193d] dark:text-[#eef4ff] dark:hover:border-[#38e1ff]"
+            onClick={() => {
+              setMenuOpen((prev) => !prev);
+              setAccountMenuOpen(false);
+            }}
+            className="btn-glass grid h-10 w-10 cursor-pointer place-items-center rounded-full lg:hidden"
           >
             {menuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -128,7 +280,7 @@ export default function Navbar({ isScrolled, theme, systemTheme, onChangeTheme }
 
         {/* Scrollable Mobile & Tablet Dropdown Drawer */}
         {menuOpen && (
-          <div className="absolute top-[calc(100%+10px)] right-0 flex max-h-[calc(100svh-90px)] w-full flex-col gap-4 overflow-y-auto rounded-3xl border border-[#dce5ef] bg-white p-4 shadow-[0_18px_48px_rgba(24,49,78,0.18)] sm:w-[min(440px,calc(100vw-28px))] sm:p-5 lg:hidden dark:border-[#28457d] dark:bg-[#06112e] dark:shadow-[0_22px_60px_rgba(0,0,0,0.72)]">
+          <div className="liquid-glass absolute top-[calc(100%+10px)] right-0 flex max-h-[calc(100svh-90px)] w-full flex-col gap-4 overflow-y-auto rounded-3xl bg-white/95 p-4 shadow-[0_18px_48px_rgba(15,75,122,0.2)] sm:w-[min(440px,calc(100vw-28px))] sm:p-5 lg:hidden dark:bg-[#061e36]/96 dark:shadow-[0_22px_60px_rgba(1,10,22,0.82)]">
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {NAV_LINKS.map((link) => (
                 <NavLink
@@ -139,8 +291,8 @@ export default function Navbar({ isScrolled, theme, systemTheme, onChangeTheme }
                   className={({ isActive }) =>
                     `flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
                       isActive
-                        ? 'bg-[#edf4f8] text-[#174e91] dark:bg-[#132b61] dark:text-[#38e1ff]'
-                        : 'text-[#29445f] hover:bg-[#f4f7fb] dark:text-[#d5e3ff] dark:hover:bg-[#0e204a]'
+                        ? 'bg-[#e0f2fe] text-[#0f5da8] dark:bg-[#0c3559] dark:text-[#5eead4]'
+                        : 'text-[#29445f] hover:bg-white/70 dark:text-[#d5e3ff] dark:hover:bg-[#0a2c4a]'
                     }`
                   }
                 >
@@ -149,8 +301,53 @@ export default function Navbar({ isScrolled, theme, systemTheme, onChangeTheme }
               ))}
             </div>
 
-            <div className="border-t border-[#e5ecf3] pt-3.5 dark:border-[#1f3463]">
-              <p className="mb-2 px-1 text-[11px] font-extrabold tracking-[0.14em] text-[#5d6e83] uppercase dark:text-[#93a7cf]">
+            <div className="border-t border-[#d8eaf6] pt-3.5 dark:border-[#1c4b75]">
+              <p className="mb-2 px-1 text-[11px] font-extrabold tracking-[0.14em] text-[#4b6982] uppercase dark:text-[#89b4cf]">
+                Account
+              </p>
+              {isAuthenticated ? (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    to={isAdmin ? '/admin' : '/profile'}
+                    onClick={closeMenu}
+                    className="btn-glass flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold"
+                  >
+                    {isAdmin ? <ShieldCheck size={15} /> : <User size={15} />}
+                    {isAdmin ? 'Admin Dashboard' : 'My Profile'}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="btn-glass flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-[#b94a3b] dark:text-[#ff9c90]"
+                  >
+                    <LogOut size={15} />
+                    Log out
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    to="/login"
+                    onClick={closeMenu}
+                    className="btn-glass flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold"
+                  >
+                    <LogIn size={15} />
+                    Login
+                  </Link>
+                  <Link
+                    to="/signup"
+                    onClick={closeMenu}
+                    className="btn-glass flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold"
+                  >
+                    <UserPlus size={15} />
+                    Create Account
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            <div className="border-t border-[#d8eaf6] pt-3.5 dark:border-[#1c4b75]">
+              <p className="mb-2 px-1 text-[11px] font-extrabold tracking-[0.14em] text-[#4b6982] uppercase dark:text-[#89b4cf]">
                 Appearance
               </p>
               <ThemeToggle

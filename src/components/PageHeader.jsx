@@ -13,27 +13,27 @@ export default function PageHeader({
   currentLabel,
 }) {
   return (
-    <header className="relative overflow-hidden border-b border-[#dce5ef] bg-white/55 pt-28 pb-12 backdrop-blur-xs sm:pt-32 sm:pb-14 dark:border-[#1f3463] dark:bg-[#060f28]/65">
+    <header className="relative overflow-hidden border-b border-[#cfe3f0]/75 bg-white/45 pt-28 pb-12 backdrop-blur-md sm:pt-32 sm:pb-14 dark:border-[#1c4b75]/75 dark:bg-[#04192e]/65">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[8%] h-64 w-64 rounded-full bg-[#16877f]/8 blur-3xl dark:bg-[#38e1ff]/12"
+        className="pointer-events-none absolute -top-24 right-[8%] h-64 w-64 rounded-full bg-[#38bdf8]/18 blur-3xl dark:bg-[#5eead4]/16"
       />
       <div className="relative z-10 mx-auto max-w-[1200px] px-[5vw]">
-        {/* Breadcrumb & Technical Tag */}
+        {/* Breadcrumb & Section Badge */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-[#5d6e83] dark:text-[#93a7cf]">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-[#4b6982] dark:text-[#89b4cf]">
             <Link
               to="/"
-              className="transition-colors hover:text-[#174e91] dark:hover:text-[#38e1ff]"
+              className="transition-colors hover:text-[#0f5da8] dark:hover:text-[#5eead4]"
             >
               Home
             </Link>
             <ChevronRight size={14} className="opacity-60" />
-            <span className="text-[#174e91] dark:text-[#38e1ff]">{currentLabel || title}</span>
+            <span className="text-[#0f5da8] dark:text-[#5eead4]">{currentLabel || title}</span>
           </nav>
 
           {badge && (
-            <span className="rounded-full border border-[#dce5ef] bg-[#f4f7fb] px-3 py-1 font-mono text-[11px] font-bold tracking-[0.12em] text-[#174e91] uppercase dark:border-[#243d70] dark:bg-[#0b193d] dark:text-[#38e1ff]">
+            <span className="liquid-glass rounded-full px-3.5 py-1 font-mono text-[11px] font-bold tracking-[0.12em] text-[#0f5da8] uppercase dark:text-[#5eead4]">
               {badge}
             </span>
           )}
@@ -41,21 +41,21 @@ export default function PageHeader({
 
         <span
           aria-hidden="true"
-          className="mb-3 block h-[3px] w-12 rounded-full bg-[#16877f] dark:bg-gradient-to-r dark:from-[#3b82ff] dark:to-[#38e1ff]"
+          className="mb-3 block h-[3px] w-12 rounded-full bg-gradient-to-r from-[#0f5da8] to-[#0e8599] dark:from-[#38bdf8] dark:to-[#5eead4]"
         />
 
         {eyebrow && (
-          <span className="mb-2 inline-block text-[11px] font-extrabold tracking-[0.2em] text-[#b58b35] uppercase dark:text-[#e6c57d]">
+          <span className="mb-2 inline-block text-[11px] font-extrabold tracking-[0.2em] text-[#0e8599] uppercase dark:text-[#5eead4]">
             {eyebrow}
           </span>
         )}
 
-        <h1 className="font-display text-[clamp(2rem,4.5vw,3.3rem)] leading-[1.1] font-bold text-[#172b46] dark:text-[#eef4ff]">
+        <h1 className="font-display text-[clamp(2rem,4.5vw,3.3rem)] leading-[1.1] font-bold text-[#0f2942] dark:text-[#ebf8ff]">
           {title}
         </h1>
 
         {description && (
-          <p className="mt-3.5 max-w-2xl text-[0.98rem] leading-relaxed text-[#52657a] sm:text-[1.04rem] dark:text-[#93a7cf]">
+          <p className="mt-3.5 max-w-2xl text-[0.98rem] leading-relaxed text-[#4b6982] sm:text-[1.04rem] dark:text-[#89b4cf]">
             {description}
           </p>
         )}

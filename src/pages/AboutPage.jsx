@@ -14,7 +14,7 @@ export default function AboutPage() {
         eyebrow="SOES · FAR WESTERN UNIVERSITY"
         title="About, FAQs & Organizing Committee"
         description="Learn about the Society of Engineering Students (SOES), answers to frequently asked questions, and official committee contacts."
-        badge="COMMITTEE // SOES FWU"
+        badge="SOES · FWU"
         currentLabel="About & FAQ"
       />
 

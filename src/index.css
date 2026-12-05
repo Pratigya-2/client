@@ -4,30 +4,30 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   PRATIGYA 2.0 Design Tokens & Dual Light/Dark Themes (Tailwind CSS v4)
-   - Light Mode: Crisp academic engineering palette (#f4f7fb canvas, #174e91 blue, #16877f teal)
-   - Dark Mode:  Deep space tech-fest palette from original index.html (#040a1c, #3b82ff, #38e1ff)
+   PRATIGYA 2.0 Design Tokens — Liquid Glass & Himalayan Glacial / Deep Sea Theme
+   - Light Mode: Glacial mist, seafoam aqua & frosted liquid glass surfaces
+   - Dark Mode:  Deep pelagic ocean (#020d1a -> #072842) with luminous sea-glass panels
    ========================================================================== */
 @theme {
   --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Space Grotesk", "Manrope", system-ui, sans-serif;
   --font-devanagari: "Noto Sans Devanagari", "Manrope", system-ui, sans-serif;
 
-  --color-canvas: #f4f7fb;
-  --color-ink: #172b46;
-  --color-muted: #5d6e83;
-  --color-brand-blue: #174e91;
-  --color-brand-teal: #16877f;
+  --color-canvas: #eef6fb;
+  --color-ink: #0f2942;
+  --color-muted: #4b6982;
+  --color-brand-blue: #0f5da8;
+  --color-brand-teal: #0e8599;
   --color-brand-crimson: #b94a3b;
   --color-brand-gold: #b58b35;
-  --color-footer-navy: #172d47;
-  --color-line: #dce5ef;
+  --color-footer-navy: #0a253d;
+  --color-line: #cfe3f0;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 94px;
+    scroll-padding-top: 96px;
     color-scheme: light;
     -webkit-tap-highlight-color: transparent;
   }
@@ -39,16 +39,21 @@
   body {
     margin: 0;
     font-family: var(--font-sans);
-    background-color: #f4f7fb;
-    color: #172b46;
-    line-height: 1.75;
+    background-color: #eef6fb;
+    color: #0f2942;
+    line-height: 1.72;
     overflow-x: hidden;
-    transition: background-color 0.25s ease, color 0.25s ease;
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
 
   html.dark body {
-    background-color: #040a1c;
-    color: #eef4ff;
+    background-color: #020d1a;
+    color: #ebf8ff;
+  }
+
+  html.dark select option {
+    background-color: #072038;
+    color: #ebf8ff;
   }
 
   h1,
@@ -61,59 +66,105 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand-teal);
+    outline: 2px solid #0e8599;
     outline-offset: 3px;
   }
 
   html.dark :focus-visible {
-    outline-color: #38e1ff;
+    outline-color: #38bdf8;
   }
 }
 
 /* ==========================================================================
-   Ambient Background & Subtle Dark Tech Grid Overlay
+   Oceanic Ambient Backdrop & Soft Liquid Caustics
    ========================================================================== */
 .page-backdrop {
   position: fixed;
   inset: 0;
   z-index: -3;
   background:
-    radial-gradient(ellipse at 82% 4%, rgba(27, 105, 173, 0.09), transparent 36%),
-    linear-gradient(180deg, #f9fbfe 0%, #f2f6fa 100%);
-  transition: background 0.3s ease;
+    radial-gradient(60% 45% at 82% 8%, rgba(56, 189, 248, 0.2), transparent 68%),
+    radial-gradient(48% 42% at 12% 42%, rgba(45, 212, 191, 0.14), transparent 72%),
+    radial-gradient(55% 40% at 70% 85%, rgba(14, 165, 233, 0.12), transparent 70%),
+    linear-gradient(175deg, #f5fbff 0%, #eaf4fb 52%, #e2f0f8 100%);
+  transition: background 0.4s ease;
 }
 
 html.dark .page-backdrop {
   background:
-    radial-gradient(60% 50% at 80% 10%, rgba(59, 130, 255, 0.26), transparent),
-    radial-gradient(50% 45% at 5% 60%, rgba(56, 225, 255, 0.12), transparent),
-    linear-gradient(160deg, #050c24 0%, #040a1c 55%, #06143a 100%);
+    radial-gradient(58% 46% at 78% 10%, rgba(14, 165, 233, 0.22), transparent 68%),
+    radial-gradient(48% 44% at 14% 48%, rgba(45, 212, 191, 0.15), transparent 72%),
+    radial-gradient(52% 38% at 68% 88%, rgba(56, 189, 248, 0.12), transparent 70%),
+    linear-gradient(170deg, #020c18 0%, #04192e 48%, #072640 100%);
 }
 
+/* Gentle underwater caustic shimmer lines in dark mode */
 .page-grid-overlay {
-  display: none;
-}
-
-html.dark .page-grid-overlay {
-  display: block;
   position: fixed;
   inset: 0;
   z-index: -2;
   pointer-events: none;
+  opacity: 0.45;
   background-image:
-    linear-gradient(rgba(120, 170, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(120, 170, 255, 0.06) 1px, transparent 1px);
-  background-size: 64px 64px;
-  -webkit-mask-image: radial-gradient(ellipse at 60% 20%, #000, transparent 72%);
-  mask-image: radial-gradient(ellipse at 60% 20%, #000, transparent 72%);
+    radial-gradient(circle at 25% 22%, rgba(255, 255, 255, 0.5) 0, transparent 42%),
+    radial-gradient(circle at 75% 68%, rgba(186, 230, 253, 0.35) 0, transparent 46%);
+}
+
+html.dark .page-grid-overlay {
+  opacity: 0.65;
+  background-image:
+    radial-gradient(circle at 22% 20%, rgba(56, 189, 248, 0.08) 0, transparent 45%),
+    radial-gradient(circle at 78% 72%, rgba(45, 212, 191, 0.08) 0, transparent 48%);
 }
 
 /* ==========================================================================
-   Keyframes & Interactive 3D Isometric Stack
+   Reusable Liquid Glass Surface Primitives
+   ========================================================================== */
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.68);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 12px 36px rgba(15, 75, 122, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(14, 116, 144, 0.06);
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+
+html.dark .liquid-glass {
+  background: rgba(8, 33, 58, 0.56);
+  border-color: rgba(125, 211, 252, 0.2);
+  box-shadow:
+    0 18px 46px rgba(1, 10, 22, 0.5),
+    inset 0 1px 0 rgba(186, 230, 253, 0.18),
+    inset 0 -1px 0 rgba(45, 212, 191, 0.1);
+}
+
+.liquid-glass-hover:hover {
+  border-color: rgba(14, 133, 153, 0.36);
+  box-shadow:
+    0 18px 46px rgba(14, 116, 144, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+html.dark .liquid-glass-hover:hover {
+  border-color: rgba(56, 189, 248, 0.44);
+  box-shadow:
+    0 22px 54px rgba(14, 165, 233, 0.22),
+    inset 0 1px 0 rgba(186, 230, 253, 0.26);
+}
+
+/* ==========================================================================
+   Keyframes & Interactive 3D Liquid-Glass Prism Stack
    ========================================================================== */
 @keyframes lift-layer {
   50% {
-    transform: translateZ(calc(var(--z) + 28px));
+    transform: translateZ(calc(var(--z) + 26px));
   }
 }
 
@@ -125,7 +176,7 @@ html.dark .page-grid-overlay {
 
 @keyframes float-item {
   50% {
-    transform: translateY(-20px) rotate(8deg);
+    transform: translateY(-18px) rotate(6deg);
   }
 }
 
@@ -138,12 +189,12 @@ html.dark .page-grid-overlay {
 @keyframes hero-rise {
   from {
     opacity: 0;
-    transform: translateY(26px);
+    transform: translateY(24px);
   }
 }
 
 .hero-stagger > * {
-  animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: hero-rise 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .hero-stagger > :nth-child(2) {
   animation-delay: 0.08s;
@@ -157,18 +208,15 @@ html.dark .page-grid-overlay {
 .hero-stagger > :nth-child(5) {
   animation-delay: 0.32s;
 }
-.hero-stagger > :nth-child(6) {
-  animation-delay: 0.4s;
-}
 
-/* 3D Isometric Stack in Hero */
+/* 3D Isometric Liquid Glass Stack in Hero */
 .iso-scene {
   perspective: 1300px;
 }
 
 .iso-stack {
   position: relative;
-  width: min(310px, 60vw);
+  width: min(300px, 58vw);
   aspect-ratio: 1;
   transform-style: preserve-3d;
   transform: rotateX(calc(58deg + var(--rx, 0deg))) rotateZ(calc(-38deg + var(--ry, 0deg)));
@@ -178,74 +226,80 @@ html.dark .page-grid-overlay {
 .iso-layer {
   position: absolute;
   inset: 0;
-  border-radius: 26px;
-  border: 1px solid rgba(37, 103, 145, 0.25);
-  background: linear-gradient(135deg, rgba(57, 136, 172, 0.12), rgba(22, 135, 127, 0.035));
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.56), rgba(186, 230, 253, 0.24));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   box-shadow:
-    inset 0 0 36px rgba(37, 103, 145, 0.08),
-    0 12px 35px rgba(28, 71, 107, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 32px rgba(14, 165, 233, 0.1),
+    0 14px 38px rgba(15, 75, 122, 0.12);
   transform: translateZ(var(--z));
   animation: lift-layer 7s ease-in-out infinite;
   animation-delay: var(--d);
 }
 
 html.dark .iso-layer {
-  border-color: rgba(130, 185, 255, 0.42);
-  background: linear-gradient(135deg, rgba(59, 130, 255, 0.22), rgba(56, 225, 255, 0.05));
+  border-color: rgba(125, 211, 252, 0.34);
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.28), rgba(56, 189, 248, 0.08));
   box-shadow:
-    inset 0 0 50px rgba(59, 130, 255, 0.25),
-    0 0 60px rgba(59, 130, 255, 0.16);
+    inset 0 1px 0 rgba(186, 230, 253, 0.28),
+    inset 0 0 44px rgba(56, 189, 248, 0.16),
+    0 18px 48px rgba(2, 12, 24, 0.5);
 }
 
 .iso-layer-1 {
   --z: 0px;
   --d: 0s;
   background-image:
-    linear-gradient(rgba(48, 108, 144, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(48, 108, 144, 0.12) 1px, transparent 1px);
+    linear-gradient(rgba(14, 116, 144, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(14, 116, 144, 0.12) 1px, transparent 1px);
   background-size: 34px 34px;
 }
 
 html.dark .iso-layer-1 {
   background-image:
-    linear-gradient(rgba(120, 170, 255, 0.18) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(120, 170, 255, 0.18) 1px, transparent 1px);
+    linear-gradient(rgba(103, 232, 249, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 232, 249, 0.16) 1px, transparent 1px);
 }
 
 .iso-layer-2 {
-  --z: 70px;
+  --z: 68px;
   --d: -1.5s;
 }
 
 .iso-layer-2 path {
   fill: none;
-  stroke: #16877f;
+  stroke: #0e8599;
   stroke-width: 2;
   stroke-dasharray: 50 450;
   animation: trace-circuit 5s linear infinite;
 }
 
 html.dark .iso-layer-2 path {
-  stroke: #38e1ff;
+  stroke: #5eead4;
 }
 
 .iso-layer-3 {
-  --z: 140px;
+  --z: 138px;
   --d: -3s;
   inset: 27%;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg, #28699a, #174e91);
+  background: linear-gradient(140deg, rgba(15, 93, 168, 0.92), rgba(14, 133, 153, 0.92));
+  border-color: rgba(255, 255, 255, 0.55);
   box-shadow:
-    0 12px 34px rgba(23, 78, 145, 0.24),
-    inset 0 0 20px rgba(255, 255, 255, 0.2);
+    0 16px 38px rgba(14, 116, 144, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48);
 }
 
 html.dark .iso-layer-3 {
-  background: linear-gradient(135deg, #3b82ff, #0f2f8f);
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.85), rgba(13, 148, 136, 0.85));
+  border-color: rgba(165, 243, 252, 0.45);
   box-shadow:
-    0 0 70px rgba(59, 130, 255, 0.75),
-    inset 0 0 20px rgba(255, 255, 255, 0.3);
+    0 0 60px rgba(45, 212, 191, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 /* Inline SVG artwork subtle motion */
@@ -262,10 +316,10 @@ html.dark .iso-layer-3 {
 /* Scroll Reveal */
 .rv {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(22px);
   transition:
-    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
     border-color 0.3s ease,
     box-shadow 0.3s ease;
 }
@@ -275,7 +329,7 @@ html.dark .iso-layer-3 {
   transform: none;
 }
 
-/* Smooth GPU-composited 3D Perspective Tilt Cards */
+/* Smooth GPU-composited 3D Perspective Tilt Cards with Liquid Specular Highlight */
 .tilt-card {
   transform: perspective(1000px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg))
     translateZ(0);
@@ -295,18 +349,18 @@ html.dark .iso-layer-3 {
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    420px circle at var(--glow-x, 50%) var(--glow-y, 50%),
-    rgba(22, 135, 127, 0.08),
-    transparent 65%
+    400px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    rgba(14, 165, 233, 0.12),
+    transparent 62%
   );
   transition: opacity 0.25s ease;
 }
 
 html.dark .tilt-card::after {
   background: radial-gradient(
-    420px circle at var(--glow-x, 50%) var(--glow-y, 50%),
-    rgba(56, 225, 255, 0.11),
-    transparent 65%
+    400px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    rgba(94, 234, 212, 0.14),
+    transparent 62%
   );
 }
 
@@ -327,15 +381,15 @@ html.dark .tilt-card::after {
 }
 
 .page-enter {
-  animation: page-enter 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: page-enter 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* Primary CTA Button */
+/* Unified Liquid Glass Primary & Secondary Buttons */
 .btn-primary {
-  background: linear-gradient(110deg, #174e91, #176f83);
+  background: linear-gradient(125deg, #0f5da8, #0e8599);
   box-shadow:
-    0 5px 16px rgba(23, 78, 145, 0.17),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    0 8px 22px rgba(14, 116, 144, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease,
@@ -344,20 +398,56 @@ html.dark .tilt-card::after {
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(23, 78, 145, 0.24);
+  box-shadow:
+    0 12px 28px rgba(14, 116, 144, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 html.dark .btn-primary {
-  background: linear-gradient(135deg, #3b82ff, #2358e6 60%, #1fb6e8);
+  background: linear-gradient(125deg, #0284c7, #0d9488);
   box-shadow:
-    0 8px 28px rgba(59, 130, 255, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 8px 26px rgba(13, 148, 136, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
 }
 
 html.dark .btn-primary:hover:not(:disabled) {
   box-shadow:
-    0 12px 38px rgba(56, 225, 255, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    0 12px 34px rgba(56, 189, 248, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.btn-glass {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(15, 93, 168, 0.2);
+  color: #143f6b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.btn-glass:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(14, 133, 153, 0.55);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 18px rgba(14, 116, 144, 0.14);
+}
+
+html.dark .btn-glass {
+  background: rgba(10, 40, 68, 0.62);
+  border-color: rgba(125, 211, 252, 0.26);
+  color: #dff4ff;
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.18);
+}
+
+html.dark .btn-glass:hover:not(:disabled) {
+  border-color: rgba(94, 234, 212, 0.65);
+  background: rgba(14, 52, 86, 0.8);
+  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.22);
 }
 
 /* Asymmetric Season 1 Gallery Masonry Layout */
@@ -410,7 +500,7 @@ html.dark .btn-primary:hover:not(:disabled) {
   font: 800 clamp(4.5rem, 20vw, 15.5rem) / 1 var(--font-devanagari);
   white-space: nowrap;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(120, 170, 255, 0.12);
+  -webkit-text-stroke: 1px rgba(125, 211, 252, 0.14);
   pointer-events: none;
 }
 
