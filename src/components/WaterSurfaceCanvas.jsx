@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Interactive Fish-in-Water Wake & Bioluminescent Wake Canvas.
- * Treats the user's mouse cursor as a slender translucent koi/fish gliding just below
- * a calm liquid-glass water surface:
- * - Articulated 10-joint spring spine creates natural S-curve swimming undulation
- * - Draws a subtle sea-glass fish silhouette with pectoral & forked caudal tail fins
- * - Emits authentic bow-wave crescent wakes, Kelvin side streamlines, and tail vortices
- * - Clicking triggers a gentle tail-flick water surge; respects `prefers-reduced-motion`
+ * Interactive Fish-in-Water Wake Canvas optimized for smooth performance:
+ * - Steers a translucent sea-glass fish along pointer motion with bow waves,
+ *   V-shaped Kelvin side streamlines, and tail-beat vortices.
+ * - Automatically suspends `requestAnimationFrame` whenever the pointer settles idle
+ *   and wakes fade out, consuming 0% CPU/GPU while scrolling or reading.
+ * - Gracefully skips continuous trailing on low-power / `saveData` / touch-only devices
+ *   and respects `prefers-reduced-motion: reduce`.
  */
 export default function WaterSurfaceCanvas() {
   const canvasRef = useRef(null);
@@ -16,11 +16,18 @@ export default function WaterSurfaceCanvas() {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
 
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches;
+    const saveData = Boolean(navigator.connection?.saveData);
+    const lowCpu =
+      typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2;
+
+    if (reducedMotion || coarsePointer || saveData || lowCpu) {
+      return undefined;
+    }
+
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
-
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return undefined;
 
     let rafId = 0;
     let width = 0;
@@ -44,13 +51,12 @@ export default function WaterSurfaceCanvas() {
     let lastWakeAt = 0;
     let lastRibAt = 0;
 
-    // Expanding bow crescent wakes & trailing water streamlines / bubbles
     const wakes = [];
     const trailRibbons = [];
     const bubbles = [];
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.round(width * dpr);
@@ -58,35 +64,42 @@ export default function WaterSurfaceCanvas() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
+    const ensureLoopRunning = () => {
+      if (!rafId && !document.hidden) {
+        rafId = window.requestAnimationFrame(drawFrame);
+      }
+    };
+
     const spawnWakeArc = (x, y, angle, boost = 1) => {
-      if (wakes.length >= 42) wakes.shift();
+      if (wakes.length >= 28) wakes.shift();
       wakes.push({
         x,
         y,
         angle,
         radius: 9,
-        maxRadius: (48 + Math.random() * 22) * boost,
-        speed: 1.05 + boost * 0.4,
+        maxRadius: (46 + Math.random() * 18) * boost,
+        speed: 1.15 + boost * 0.4,
         alpha: 0.34 * Math.min(boost, 1.25),
         spread: 0.85 + Math.random() * 0.25,
       });
     };
 
     const spawnBubble = (x, y, angle, kick = 1) => {
-      if (bubbles.length >= 36) bubbles.shift();
+      if (bubbles.length >= 24) bubbles.shift();
       const scatter = angle + Math.PI + (Math.random() - 0.5) * 1.4;
       bubbles.push({
         x,
         y,
         vx: Math.cos(scatter) * (0.45 + Math.random() * 0.9) * kick,
         vy: Math.sin(scatter) * (0.45 + Math.random() * 0.9) * kick - 0.2,
-        radius: 1.3 + Math.random() * 2.2,
+        radius: 1.3 + Math.random() * 2.1,
         life: 0,
-        maxLife: 34 + Math.random() * 26,
+        maxLife: 32 + Math.random() * 22,
       });
     };
 
     const handlePointerMove = (event) => {
+      if (event.pointerType === 'touch') return;
       const firstEntry = !pointerActive;
       target.x = event.clientX;
       target.y = event.clientY;
@@ -101,29 +114,32 @@ export default function WaterSurfaceCanvas() {
           spine[i].y = head.y;
         }
       }
+      ensureLoopRunning();
     };
 
     const handlePointerDown = (event) => {
+      if (event.pointerType === 'touch') return;
       target.x = event.clientX;
       target.y = event.clientY;
       pointerActive = true;
       lastMoveTime = performance.now();
 
-      // Tail-flick splash pulse on click/tap
-      spawnWakeArc(event.clientX, event.clientY, head.angle, 1.55);
-      spawnWakeArc(event.clientX, event.clientY, head.angle + Math.PI * 0.12, 1.2);
-      for (let i = 0; i < 6; i += 1) {
+      spawnWakeArc(event.clientX, event.clientY, head.angle, 1.5);
+      spawnWakeArc(event.clientX, event.clientY, head.angle + Math.PI * 0.12, 1.15);
+      for (let i = 0; i < 5; i += 1) {
         spawnBubble(
           spine[SEGMENTS - 1].x,
           spine[SEGMENTS - 1].y,
           head.angle,
-          1.4
+          1.35
         );
       }
+      ensureLoopRunning();
     };
 
     const handlePointerLeave = () => {
       pointerActive = false;
+      ensureLoopRunning();
     };
 
     const drawFishBody = (isDark, visibility) => {
@@ -157,7 +173,6 @@ export default function WaterSurfaceCanvas() {
         rightPts.push({ x: curr.x - nx * r, y: curr.y - ny * r });
       }
 
-      // Pectoral fins fanning subtly near joint 2
       const pBase = spine[2];
       const pPrev = spine[1];
       const pAngle = Math.atan2(pPrev.y - pBase.y, pPrev.x - pBase.x);
@@ -176,7 +191,6 @@ export default function WaterSurfaceCanvas() {
         ctx.restore();
       }
 
-      // Forked caudal tail fin driven by rear spine segments
       const tailRoot = spine[SEGMENTS - 2];
       const tailTip = spine[SEGMENTS - 1];
       const tailAngle = Math.atan2(tailTip.y - tailRoot.y, tailTip.x - tailRoot.x);
@@ -195,7 +209,6 @@ export default function WaterSurfaceCanvas() {
       ctx.stroke();
       ctx.restore();
 
-      // Main curved koi body silhouette
       ctx.beginPath();
       ctx.moveTo(spine[0].x + Math.cos(head.angle) * 4, spine[0].y + Math.sin(head.angle) * 4);
       for (let i = 0; i < SEGMENTS; i += 1) {
@@ -211,7 +224,6 @@ export default function WaterSurfaceCanvas() {
       ctx.fill();
       ctx.stroke();
 
-      // Subtle dorsal crest highlight
       ctx.beginPath();
       ctx.moveTo(spine[1].x, spine[1].y);
       for (let i = 2; i < SEGMENTS - 2; i += 1) {
@@ -225,30 +237,31 @@ export default function WaterSurfaceCanvas() {
       ctx.stroke();
     };
 
-    const drawFrame = () => {
-      if (document.hidden) return;
+    function drawFrame() {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
 
       const now = performance.now();
       const isDark = document.documentElement.classList.contains('dark');
-
-      // Fade visibility cleanly when leaving window or touching screen lightly
       const idleMs = now - lastMoveTime;
-      const desiredVis = pointerActive ? (idleMs > 3200 ? 0.38 : 1) : 0;
-      pointerVisibility += (desiredVis - pointerVisibility) * 0.08;
+      const desiredVis = pointerActive && idleMs < 2200 ? 1 : 0;
+      pointerVisibility += (desiredVis - pointerVisibility) * 0.1;
 
-      if (pointerActive || pointerVisibility > 0.02) {
+      if (pointerVisibility > 0.02) {
         const dx = target.x - head.x;
         const dy = target.y - head.y;
         const dist = Math.hypot(dx, dy);
 
-        head.x += dx * 0.3;
-        head.y += dy * 0.3;
+        head.x += dx * 0.32;
+        head.y += dy * 0.32;
         head.speed = dist;
 
         if (dist > 0.45) {
           const desiredAngle = Math.atan2(dy, dx);
-          // Shortest angular delta interpolation
           const angleDiff = Math.atan2(
             Math.sin(desiredAngle - head.angle),
             Math.cos(desiredAngle - head.angle)
@@ -256,10 +269,8 @@ export default function WaterSurfaceCanvas() {
           head.angle += angleDiff * 0.32;
         }
 
-        // Advance swimming tail beat faster while gliding, slower at rest
         swimPhase += 0.11 + Math.min(0.32, dist * 0.022);
 
-        // Update articulated spine segments with sinuous tail sway
         spine[0].x = head.x;
         spine[0].y = head.y;
 
@@ -278,18 +289,17 @@ export default function WaterSurfaceCanvas() {
           curr.y = baseY + Math.sin(segAngle + Math.PI / 2) * sway * 0.45;
         }
 
-        // Spawn authentic water wakes & tail streamlines while swimming
-        if (dist > 3.5 && now - lastWakeAt > 48) {
+        if (dist > 3.5 && now - lastWakeAt > 56) {
           const boost = Math.min(1.35, 0.72 + dist / 95);
           spawnWakeArc(spine[1].x, spine[1].y, head.angle, boost);
-          if (Math.random() < 0.65) {
+          if (Math.random() < 0.6) {
             spawnBubble(spine[SEGMENTS - 1].x, spine[SEGMENTS - 1].y, head.angle, boost);
           }
           lastWakeAt = now;
         }
 
-        if (dist > 2 && now - lastRibAt > 18) {
-          if (trailRibbons.length >= 44) trailRibbons.shift();
+        if (dist > 2 && now - lastRibAt > 22) {
+          if (trailRibbons.length >= 34) trailRibbons.shift();
           trailRibbons.push({
             x: spine[SEGMENTS - 1].x,
             y: spine[SEGMENTS - 1].y,
@@ -297,13 +307,12 @@ export default function WaterSurfaceCanvas() {
             ny: Math.sin(head.angle + Math.PI / 2),
             spread: 5 + Math.min(10, dist * 0.18),
             age: 0,
-            maxAge: 28,
+            maxAge: 26,
           });
           lastRibAt = now;
         }
       }
 
-      // 1. Draw V-shaped Kelvin side wake ribbons trailing behind fish
       if (trailRibbons.length > 1) {
         for (let s = -1; s <= 1; s += 2) {
           ctx.beginPath();
@@ -338,7 +347,6 @@ export default function WaterSurfaceCanvas() {
         }
       }
 
-      // 2. Draw crescent bow-wave wakes parting ahead & beside fish
       for (let i = wakes.length - 1; i >= 0; i -= 1) {
         const w = wakes[i];
         w.radius += w.speed;
@@ -348,16 +356,10 @@ export default function WaterSurfaceCanvas() {
           continue;
         }
         const fade = (1 - progress) * (1 - progress) * w.alpha;
-        const centerAngle = w.angle + Math.PI; // crescent fans behind the forward direction
+        const centerAngle = w.angle + Math.PI;
 
         ctx.beginPath();
-        ctx.arc(
-          w.x,
-          w.y,
-          w.radius,
-          centerAngle - w.spread,
-          centerAngle + w.spread
-        );
+        ctx.arc(w.x, w.y, w.radius, centerAngle - w.spread, centerAngle + w.spread);
         ctx.strokeStyle = isDark
           ? `rgba(94, 234, 212, ${fade})`
           : `rgba(14, 133, 153, ${fade * 0.9})`;
@@ -366,7 +368,6 @@ export default function WaterSurfaceCanvas() {
         ctx.stroke();
       }
 
-      // 3. Draw small oxygenated vortex bubbles shed from tail flicks
       for (let i = bubbles.length - 1; i >= 0; i -= 1) {
         const b = bubbles[i];
         b.x += b.vx;
@@ -389,16 +390,28 @@ export default function WaterSurfaceCanvas() {
         ctx.stroke();
       }
 
-      // 4. Draw cursor swimming fish body cleanly above wakes
       drawFishBody(isDark, pointerVisibility);
 
-      rafId = window.requestAnimationFrame(drawFrame);
-    };
+      // Pause loop completely once settled to keep CPU & GPU idle during reading/scrolling
+      const hasWork =
+        pointerVisibility >= 0.02 ||
+        wakes.length > 0 ||
+        trailRibbons.length > 0 ||
+        bubbles.length > 0;
+
+      if (hasWork) {
+        rafId = window.requestAnimationFrame(drawFrame);
+      } else {
+        rafId = 0;
+      }
+    }
 
     const handleVisibility = () => {
-      if (!document.hidden) {
+      if (document.hidden && rafId) {
         window.cancelAnimationFrame(rafId);
-        rafId = window.requestAnimationFrame(drawFrame);
+        rafId = 0;
+      } else if (!document.hidden && (pointerActive || wakes.length > 0)) {
+        ensureLoopRunning();
       }
     };
 
@@ -408,10 +421,9 @@ export default function WaterSurfaceCanvas() {
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     document.addEventListener('pointerleave', handlePointerLeave);
     document.addEventListener('visibilitychange', handleVisibility);
-    rafId = window.requestAnimationFrame(drawFrame);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);

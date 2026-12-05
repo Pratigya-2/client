@@ -73,6 +73,10 @@
   html.dark :focus-visible {
     outline-color: #38bdf8;
   }
+
+  fieldset {
+    min-width: 0;
+  }
 }
 
 /* ==========================================================================
@@ -121,28 +125,40 @@ html.dark .page-grid-overlay {
    Reusable Liquid Glass Surface Primitives
    ========================================================================== */
 .liquid-glass {
-  background: rgba(255, 255, 255, 0.68);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  backdrop-filter: blur(22px) saturate(165%);
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(135%);
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow:
-    0 12px 36px rgba(15, 75, 122, 0.08),
+    0 12px 32px rgba(15, 75, 122, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
     inset 0 -1px 0 rgba(14, 116, 144, 0.06);
   transition:
-    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    background-color 0.3s ease;
+    transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease,
+    background-color 0.28s ease;
 }
 
 html.dark .liquid-glass {
-  background: rgba(8, 33, 58, 0.56);
+  background: rgba(8, 33, 58, 0.68);
   border-color: rgba(125, 211, 252, 0.2);
   box-shadow:
-    0 18px 46px rgba(1, 10, 22, 0.5),
+    0 16px 40px rgba(1, 10, 22, 0.45),
     inset 0 1px 0 rgba(186, 230, 253, 0.18),
     inset 0 -1px 0 rgba(45, 212, 191, 0.1);
+}
+
+/* Lighter compositor path on mobile & low-end devices for smooth 60fps scrolling */
+@media (max-width: 767px) {
+  .liquid-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.9);
+  }
+  html.dark .liquid-glass {
+    background: rgba(7, 29, 51, 0.88);
+  }
 }
 
 .liquid-glass-hover:hover {
@@ -338,7 +354,15 @@ html.dark .iso-layer-3 {
     transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1),
     border-color 0.3s ease,
     box-shadow 0.3s ease;
-  will-change: transform;
+}
+
+@media (pointer: coarse) {
+  .tilt-card {
+    transform: none !important;
+  }
+  .tilt-card::after {
+    display: none;
+  }
 }
 
 .tilt-card::after {

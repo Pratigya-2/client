@@ -22,6 +22,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
+import GlassSelect from '../components/GlassSelect.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { COMPETITION_LABELS } from '../data/festData.js';
 import {
@@ -419,7 +420,7 @@ export default function AdminPage({ onSuccess, onError }) {
 
           {/* Search & Filters */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="relative">
+            <div className="relative min-w-0">
               <Search
                 size={16}
                 className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#4b6982] dark:text-[#89b4cf]"
@@ -430,33 +431,35 @@ export default function AdminPage({ onSuccess, onError }) {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search team, email, leader, code..."
                 aria-label="Search registrations"
-                className="w-full rounded-xl border border-[#cfe3f0] bg-white/85 py-2.5 pr-3.5 pl-9 text-sm font-medium text-[#0f2942] focus:border-[#0e8599] focus:outline-none focus:ring-2 focus:ring-[#0e8599]/25 dark:border-[#1e4a73] dark:bg-[#061c33]/80 dark:text-[#ebf8ff] dark:focus:border-[#38bdf8]"
+                className="min-h-[44px] w-full min-w-0 rounded-xl border border-[#cfe3f0] bg-white/85 py-2.5 pr-3.5 pl-9 text-sm font-medium text-[#0f2942] focus:border-[#0e8599] focus:outline-none focus:ring-2 focus:ring-[#0e8599]/25 dark:border-[#1e4a73] dark:bg-[#061c33]/85 dark:text-[#ebf8ff] dark:focus:border-[#38bdf8]"
               />
             </div>
 
-            <select
+            <GlassSelect
+              name="competitionFilter"
               value={competitionFilter}
               onChange={(e) => setCompetitionFilter(e.target.value)}
-              aria-label="Filter by competition track"
-              className="w-full rounded-xl border border-[#cfe3f0] bg-white/85 px-3.5 py-2.5 text-sm font-semibold text-[#0f2942] focus:border-[#0e8599] focus:outline-none focus:ring-2 focus:ring-[#0e8599]/25 dark:border-[#1e4a73] dark:bg-[#061c33]/80 dark:text-[#ebf8ff]"
-            >
-              <option value="">All competition tracks</option>
-              <option value="exhibition">Project Exhibition &amp; Model Making</option>
-              <option value="hackathon">Idea-verse 2026</option>
-              <option value="robotics">Robotics</option>
-            </select>
+              placeholder="All competition tracks"
+              ariaLabel="Filter by competition track"
+              options={[
+                { value: 'exhibition', label: 'Project Exhibition & Model Making' },
+                { value: 'hackathon', label: 'Idea-verse 2026' },
+                { value: 'robotics', label: 'Robotics' },
+              ]}
+            />
 
-            <select
+            <GlassSelect
+              name="statusFilter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              aria-label="Filter by review status"
-              className="w-full rounded-xl border border-[#cfe3f0] bg-white/85 px-3.5 py-2.5 text-sm font-semibold text-[#0f2942] focus:border-[#0e8599] focus:outline-none focus:ring-2 focus:ring-[#0e8599]/25 dark:border-[#1e4a73] dark:bg-[#061c33]/80 dark:text-[#ebf8ff]"
-            >
-              <option value="">All statuses</option>
-              <option value="pending_review">Pending Review</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Declined</option>
-            </select>
+              placeholder="All statuses"
+              ariaLabel="Filter by review status"
+              options={[
+                { value: 'pending_review', label: 'Pending Review' },
+                { value: 'approved', label: 'Approved' },
+                { value: 'rejected', label: 'Declined' },
+              ]}
+            />
           </div>
         </div>
 

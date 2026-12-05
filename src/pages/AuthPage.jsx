@@ -10,6 +10,7 @@ import {
   User,
   UserPlus,
 } from 'lucide-react';
+import GlassSelect from '../components/GlassSelect.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { REGISTRATION_OPTIONS } from '../data/festData.js';
@@ -290,9 +291,26 @@ export default function AuthPage({ pageType, onSuccess, onError }) {
               />
             </label>
 
-            <label className="flex flex-col gap-1.5 text-sm font-bold text-[#0f2942] dark:text-[#d8effc]">
-              <span>{!isSignupView && loginRole === 'admin' ? 'Admin password *' : 'Password *'}</span>
+            <div className="flex flex-col gap-1.5 text-sm font-bold text-[#0f2942] dark:text-[#d8effc]">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="auth-password">
+                  {!isSignupView && loginRole === 'admin' ? 'Admin password *' : 'Password *'}
+                </label>
+                {!isSignupView && loginRole === 'user' && (
+                  <Link
+                    to={
+                      form.email.trim()
+                        ? `/forgot-password?email=${encodeURIComponent(form.email.trim())}`
+                        : '/forgot-password'
+                    }
+                    className="text-xs font-bold text-[#0f5da8] hover:underline dark:text-[#5eead4]"
+                  >
+                    Forgot password?
+                  </Link>
+                )}
+              </div>
               <input
+                id="auth-password"
                 name="password"
                 type="password"
                 autoComplete={isSignupView ? 'new-password' : 'current-password'}
@@ -306,7 +324,7 @@ export default function AuthPage({ pageType, onSuccess, onError }) {
                 }
                 className={INPUT_CLASS}
               />
-            </label>
+            </div>
 
             {isSignupView && (
               <div className="space-y-4 rounded-2xl border border-[#cfe3f0]/80 bg-white/50 p-4 dark:border-[#1e4a73] dark:bg-[#041628]/65">
@@ -333,22 +351,17 @@ export default function AuthPage({ pageType, onSuccess, onError }) {
                     />
                   </label>
 
-                  <label className="flex flex-col gap-1 text-xs font-bold text-[#0f2942] dark:text-[#cdeeff]">
+                  <div className="flex min-w-0 flex-col gap-1 text-xs font-bold text-[#0f2942] dark:text-[#cdeeff]">
                     <span>Education level</span>
-                    <select
+                    <GlassSelect
                       name="educationLevel"
                       value={form.educationLevel}
                       onChange={handleChange}
-                      className={INPUT_CLASS}
-                    >
-                      <option value="">Select level (optional)</option>
-                      {REGISTRATION_OPTIONS.educationLevels.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      options={REGISTRATION_OPTIONS.educationLevels}
+                      placeholder="Select level (optional)"
+                      ariaLabel="Education level"
+                    />
+                  </div>
 
                   <label className="flex flex-col gap-1 text-xs font-bold text-[#0f2942] dark:text-[#cdeeff]">
                     <span>School or college</span>

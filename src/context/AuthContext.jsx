@@ -69,6 +69,12 @@ export function AuthProvider({ children }) {
     setAccount(null);
   }, []);
 
+  const adoptSession = useCallback((nextToken, nextAccount) => {
+    setAuthToken(nextToken);
+    setToken(nextToken);
+    setAccount(nextAccount);
+  }, []);
+
   const saveProfile = useCallback(
     async (profilePayload) => {
       const res = await updateMyProfile(profilePayload, token);
@@ -89,10 +95,11 @@ export function AuthProvider({ children }) {
       signup,
       login,
       logout,
+      adoptSession,
       saveProfile,
       refreshSession,
     }),
-    [account, token, isLoadingAuth, signup, login, logout, saveProfile, refreshSession]
+    [account, token, isLoadingAuth, signup, login, logout, adoptSession, saveProfile, refreshSession]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
