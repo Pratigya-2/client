@@ -8,6 +8,7 @@ import {
   Download,
   ExternalLink,
   FileSpreadsheet,
+  Image as ImageIcon,
   LayoutList,
   Loader2,
   Lock,
@@ -593,6 +594,15 @@ export default function AdminPage({ onSuccess, onError }) {
                               >
                                 {reg.demoUrl}
                               </a>
+                            ) : col.key === 'paymentScreenshotUrl' && reg.paymentScreenshotUrl ? (
+                              <a
+                                href={reg.paymentScreenshotUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-semibold text-[#0e8599] underline dark:text-[#5eead4]"
+                              >
+                                {reg.paymentScreenshotUrl}
+                              </a>
                             ) : col.key === 'status' ? (
                               <span
                                 className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${
@@ -692,6 +702,11 @@ export default function AdminPage({ onSuccess, onError }) {
                           <strong className="text-[#0f2942] dark:text-[#dff4ff]">Payment:</strong>{' '}
                           {reg.paymentMethod === 'bank_qr' ? 'Bank QR' : 'Cash / on-site'}
                           {reg.paymentReference ? ` (Ref: ${reg.paymentReference})` : ''}
+                          {reg.paymentScreenshotUrl && (
+                            <span className="ml-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#0e8599] dark:text-[#5eead4]">
+                              · <ImageIcon size={12} /> Screenshot attached
+                            </span>
+                          )}
                         </p>
                       </div>
 
@@ -845,6 +860,66 @@ export default function AdminPage({ onSuccess, onError }) {
                             {reg.demoUrl} <ExternalLink size={13} />
                           </a>
                         </p>
+                      )}
+
+                      {(reg.paymentMethod === 'bank_qr' ||
+                        reg.paymentReference ||
+                        reg.paymentScreenshotUrl) && (
+                        <div className="space-y-2 border-t border-[#cfe3f0]/75 pt-2.5 dark:border-[#1c4b75]/75">
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <strong className="text-[#0f2942] dark:text-white">
+                              Payment Details:
+                            </strong>
+                            <span>
+                              {reg.paymentMethod === 'bank_qr' ? 'Bank QR' : 'Cash / on-site'}
+                            </span>
+                            {reg.paymentReference && (
+                              <span>
+                                · Transaction ID:{' '}
+                                <strong className="font-mono text-[#0f2942] dark:text-white">
+                                  {reg.paymentReference}
+                                </strong>
+                              </span>
+                            )}
+                          </div>
+
+                          {reg.paymentScreenshotUrl ? (
+                            <div className="space-y-1.5">
+                              <span className="block text-xs font-bold text-[#0f2942] dark:text-white">
+                                Payment Screenshot:
+                              </span>
+                              <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-end">
+                                <a
+                                  href={reg.paymentScreenshotUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-block overflow-hidden rounded-xl border border-[#cfe3f0] bg-white shadow-xs transition-transform hover:scale-[1.02] dark:border-[#1e4a73] dark:bg-[#041628]"
+                                >
+                                  <img
+                                    src={reg.paymentScreenshotUrl}
+                                    alt={`Bank QR payment screenshot for ${reg.teamName}`}
+                                    loading="lazy"
+                                    className="max-h-56 w-auto max-w-full object-contain"
+                                  />
+                                </a>
+                                <a
+                                  href={reg.paymentScreenshotUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn-glass inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold"
+                                >
+                                  Open full screenshot <ExternalLink size={12} />
+                                </a>
+                              </div>
+                            </div>
+                          ) : (
+                            reg.paymentMethod === 'bank_qr' && (
+                              <p className="text-xs text-[#5d7a94] dark:text-[#89b4cf]">
+                                Payment screenshot: Not uploaded
+                              </p>
+                            )
+                          )}
+                        </div>
                       )}
                     </div>
                   )}

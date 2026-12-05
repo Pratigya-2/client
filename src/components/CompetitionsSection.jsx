@@ -18,30 +18,36 @@ export function CompetitionArtwork({ type }) {
       >
         <defs>
           <linearGradient id="compGradA" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#38bdf8" />
-            <stop offset="100%" stopColor="#5eead4" />
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#99f6e4" />
           </linearGradient>
           <linearGradient id="compGradB" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#0a3154" />
-            <stop offset="100%" stopColor="#04192e" />
+            <stop offset="0%" stopColor="#0f5da8" />
+            <stop offset="52%" stopColor="#0284c7" />
+            <stop offset="100%" stopColor="#0e9f99" />
           </linearGradient>
+          <radialGradient id="compGlow" cx="78%" cy="18%" r="60%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </radialGradient>
         </defs>
         <rect width="400" height="220" fill="url(#compGradB)" />
-        <g fill="rgba(59,130,255,.14)" stroke="url(#compGradA)" strokeWidth="2">
+        <rect width="400" height="220" fill="url(#compGlow)" />
+        <g fill="rgba(255,255,255,0.16)" stroke="url(#compGradA)" strokeWidth="2">
           <rect x="30" y="70" width="90" height="80" rx="8" />
           <rect x="155" y="44" width="90" height="106" rx="8" />
           <rect x="280" y="70" width="90" height="80" rx="8" />
         </g>
         <path
           d="M44 92h40M44 108h60M44 124h30M294 92h40M294 108h60M294 124h30"
-          stroke="#38e1ff"
+          stroke="#e0f2fe"
           strokeWidth="2"
           strokeLinecap="round"
-          opacity="0.7"
+          opacity="0.88"
         />
         <g className="svg-float">
           <circle cx="200" cy="86" r="20" fill="url(#compGradA)" />
-          <rect x="192" y="110" width="16" height="8" rx="3" fill="#38e1ff" />
+          <rect x="192" y="110" width="16" height="8" rx="3" fill="#e0f2fe" />
         </g>
         <path
           d="M20 176H380M60 176v14M340 176v14"
@@ -62,17 +68,23 @@ export function CompetitionArtwork({ type }) {
       >
         <defs>
           <linearGradient id="roboGradA" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#38bdf8" />
-            <stop offset="100%" stopColor="#5eead4" />
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#99f6e4" />
           </linearGradient>
           <linearGradient id="roboGradB" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#0a3154" />
-            <stop offset="100%" stopColor="#04192e" />
+            <stop offset="0%" stopColor="#0f5da8" />
+            <stop offset="52%" stopColor="#0284c7" />
+            <stop offset="100%" stopColor="#0e9f99" />
           </linearGradient>
+          <radialGradient id="roboGlow" cx="76%" cy="20%" r="60%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </radialGradient>
         </defs>
         <rect width="400" height="220" fill="url(#roboGradB)" />
+        <rect width="400" height="220" fill="url(#roboGlow)" />
         {/* Subtle blueprint grid lines */}
-        <g stroke="rgba(56,225,255,0.12)" strokeWidth="1">
+        <g stroke="rgba(255,255,255,0.16)" strokeWidth="1">
           <path d="M0 55H400M0 110H400M0 165H400" />
           <path d="M100 0V220M200 0V220M300 0V220" />
         </g>
@@ -86,7 +98,7 @@ export function CompetitionArtwork({ type }) {
             stroke="url(#roboGradA)"
             strokeWidth="2.5"
             strokeDasharray="10 8"
-            opacity="0.7"
+            opacity="0.82"
           />
         </g>
         {/* Floating rover/bot chassis */}
@@ -97,17 +109,26 @@ export function CompetitionArtwork({ type }) {
             width="104"
             height="64"
             rx="14"
-            fill="rgba(59,130,255,0.22)"
+            fill="rgba(255,255,255,0.22)"
             stroke="url(#roboGradA)"
             strokeWidth="2.5"
           />
           {/* Sensor visor */}
-          <rect x="166" y="90" width="68" height="20" rx="10" fill="#06143a" stroke="#38e1ff" strokeWidth="1.5" />
-          <circle cx="185" cy="100" r="5" fill="#38e1ff" />
-          <circle cx="215" cy="100" r="5" fill="#38e1ff" />
+          <rect
+            x="166"
+            y="90"
+            width="68"
+            height="20"
+            rx="10"
+            fill="rgba(12, 74, 130, 0.42)"
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+          <circle cx="185" cy="100" r="5" fill="#99f6e4" />
+          <circle cx="215" cy="100" r="5" fill="#99f6e4" />
           {/* Antenna */}
-          <path d="M200 74V54" stroke="#38e1ff" strokeWidth="2.5" strokeLinecap="round" />
-          <circle cx="200" cy="50" r="5" fill="#38e1ff" />
+          <path d="M200 74V54" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="200" cy="50" r="5" fill="#99f6e4" />
           {/* Wheels / treads */}
           <rect x="134" y="88" width="12" height="36" rx="5" fill="url(#roboGradA)" />
           <rect x="254" y="88" width="12" height="36" rx="5" fill="url(#roboGradA)" />
@@ -118,7 +139,8 @@ export function CompetitionArtwork({ type }) {
           textAnchor="middle"
           fontFamily="monospace"
           fontSize="13"
-          fill="#93a7cf"
+          fontWeight="600"
+          fill="#f0f9ff"
         >
           AUTONOMOUS · ARENA · MECHATRONICS
         </text>
@@ -135,15 +157,21 @@ export function CompetitionArtwork({ type }) {
     >
       <defs>
         <linearGradient id="ideaGradA" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#38bdf8" />
-          <stop offset="100%" stopColor="#5eead4" />
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#99f6e4" />
         </linearGradient>
         <linearGradient id="ideaGradB" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#0a3154" />
-          <stop offset="100%" stopColor="#04192e" />
+          <stop offset="0%" stopColor="#0f5da8" />
+          <stop offset="52%" stopColor="#0284c7" />
+          <stop offset="100%" stopColor="#0e9f99" />
         </linearGradient>
+        <radialGradient id="ideaGlow" cx="76%" cy="20%" r="60%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
       </defs>
       <rect width="400" height="220" fill="url(#ideaGradB)" />
+      <rect width="400" height="220" fill="url(#ideaGlow)" />
       <g className="svg-spin">
         <circle
           cx="200"
@@ -153,14 +181,15 @@ export function CompetitionArtwork({ type }) {
           stroke="url(#ideaGradA)"
           strokeWidth="5"
           strokeDasharray="14 8"
+          opacity="0.88"
         />
       </g>
       <circle
         cx="200"
         cy="110"
         r="60"
-        fill="rgba(59,130,255,.1)"
-        stroke="#38e1ff"
+        fill="rgba(255,255,255,0.16)"
+        stroke="#e0f2fe"
         strokeWidth="1.5"
       />
       <path
@@ -176,7 +205,8 @@ export function CompetitionArtwork({ type }) {
         textAnchor="middle"
         fontFamily="monospace"
         fontSize="14"
-        fill="#93a7cf"
+        fontWeight="600"
+        fill="#f0f9ff"
       >
         IDEAS INTO IMPACT
       </text>

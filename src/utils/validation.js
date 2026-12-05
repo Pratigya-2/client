@@ -42,6 +42,7 @@ export function createInitialFormState(competition = 'exhibition') {
     // Payment & Consent
     paymentMethod: '',
     paymentReference: '',
+    paymentScreenshotUrl: '',
     consent: false,
   };
 }
@@ -88,7 +89,7 @@ export function validateRegistrationForm(values) {
   if (!email) {
     errors.email = 'Email address is required.';
   } else if (!EMAIL_REGEX.test(email)) {
-    errors.email = 'Enter a valid email address (e.g. name@college.edu.np).';
+    errors.email = 'Enter a valid email address (e.g. example@gmail.com).';
   }
 
   const phone = values.phone.trim();
@@ -178,6 +179,12 @@ export function validateRegistrationForm(values) {
     errors.paymentMethod = 'Invalid payment method selected.';
   }
 
+  if (values.paymentMethod === 'bank_qr' && values.paymentScreenshotUrl?.trim()) {
+    if (!isValidHttpUrl(values.paymentScreenshotUrl)) {
+      errors.paymentScreenshotUrl = 'Payment screenshot URL must be valid.';
+    }
+  }
+
   if (!values.consent) {
     errors.consent = 'Please confirm organizer review consent before submitting.';
   }
@@ -228,6 +235,7 @@ export function buildRegistrationPayload(values) {
     ...trackFields,
     paymentMethod: values.paymentMethod,
     paymentReference: isBankQrPayment ? values.paymentReference.trim() : '',
+    paymentScreenshotUrl: isBankQrPayment ? (values.paymentScreenshotUrl || '').trim() : '',
     consent: Boolean(values.consent),
   };
 }

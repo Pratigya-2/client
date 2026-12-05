@@ -213,7 +213,7 @@ export default function ForgotPasswordPage({ onSuccess, onError }) {
                     if (errorMsg) setErrorMsg('');
                   }}
                   required
-                  placeholder="you@college.edu.np"
+                  placeholder="example@gmail.com"
                   className={INPUT_CLASS}
                 />
                 <span className="text-xs font-normal text-[#4b6982] dark:text-[#89b4cf]">

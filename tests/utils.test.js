@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   calculateTimeRemaining,
+  DEFAULT_TARGET_BS_LABEL,
   DEFAULT_TARGET_DATE,
   resolveCountdownTarget,
 } from '../src/utils/countdownConfig.js';
@@ -23,18 +24,20 @@ import {
 } from '../src/utils/excelExport.js';
 
 describe('Countdown utilities', () => {
-  it('resolves fixed ISO target timestamp without resetting to 60 days on reload', () => {
+  it('resolves fixed Magh 16, 2083 B.S. (10 AM NPT) target timestamp without resetting on reload', () => {
     const resolved = resolveCountdownTarget();
     assert.equal(resolved.targetIso, DEFAULT_TARGET_DATE);
+    assert.equal(resolved.targetIso, '2027-01-30T10:00:00+05:45');
     assert.equal(resolved.targetMs, Date.parse(DEFAULT_TARGET_DATE));
+    assert.equal(resolved.formattedTarget, DEFAULT_TARGET_BS_LABEL);
   });
 
-  it('computes exact days, hours, minutes, and seconds for a Feb 1, 2027 interval', () => {
-    const targetMs = Date.parse('2027-02-01T09:00:00+05:45');
-    const nowMs = targetMs - (59 * 86400 + 23 * 3600 + 59 * 60 + 45) * 1000;
+  it('computes exact days, hours, minutes, and seconds for a Magh 16 (10:00 AM NPT) interval', () => {
+    const targetMs = Date.parse('2027-01-30T10:00:00+05:45');
+    const nowMs = targetMs - (55 * 86400 + 23 * 3600 + 59 * 60 + 45) * 1000;
     const remaining = calculateTimeRemaining(targetMs, nowMs);
 
-    assert.equal(remaining.days, 59);
+    assert.equal(remaining.days, 55);
     assert.equal(remaining.hours, 23);
     assert.equal(remaining.minutes, 59);
     assert.equal(remaining.seconds, 45);
@@ -42,7 +45,7 @@ describe('Countdown utilities', () => {
   });
 
   it('clamps to zero and marks expired once target timestamp passes', () => {
-    const targetMs = Date.parse('2027-02-01T09:00:00+05:45');
+    const targetMs = Date.parse('2027-01-30T10:00:00+05:45');
     const remaining = calculateTimeRemaining(targetMs, targetMs + 5000);
 
     assert.equal(remaining.days, 0);
@@ -130,6 +133,7 @@ describe('Registration form validation & payload builder', () => {
       demoUrl: 'https://example.com/bot-run',
       paymentMethod: 'bank_qr',
       paymentReference: 'QR-44210',
+      paymentScreenshotUrl: 'https://ik.imagekit.io/demo/robotics-proof.jpg',
     };
 
     assert.deepEqual(validateRegistrationForm(validRobotics), {});
@@ -138,8 +142,16 @@ describe('Registration form validation & payload builder', () => {
     assert.equal(payload.robotName, 'Pulse-X Autonomous');
     assert.equal(payload.paymentMethod, 'bank_qr');
     assert.equal(payload.paymentReference, 'QR-44210');
+    assert.equal(payload.paymentScreenshotUrl, 'https://ik.imagekit.io/demo/robotics-proof.jpg');
     assert.equal(payload.projectTitle, undefined);
     assert.equal(payload.preferredTheme, undefined);
+
+    const cashStripped = buildRegistrationPayload({
+      ...validRobotics,
+      paymentMethod: 'cash',
+    });
+    assert.equal(cashStripped.paymentReference, '');
+    assert.equal(cashStripped.paymentScreenshotUrl, '');
 
     const legacyPaymentErrors = validateRegistrationForm({
       ...validRobotics,
@@ -184,27 +196,32 @@ describe('Admin Excel export & mailto utilities', () => {
       projectSummary: 'Microgrid load balancer.',
       paymentMethod: 'bank_qr',
       paymentReference: 'QR-9910',
+      paymentScreenshotUrl: 'https://ik.imagekit.io/pratigya/payment-receipt-1.png',
       consent: true,
       createdAt: '2026-12-05T03:00:00.000Z',
       updatedAt: '2026-12-05T03:10:00.000Z',
     },
   ];
 
-  it('converts column indexes to Excel letters (A..AC)', () => {
+  it('converts column indexes to Excel letters (A..AD)', () => {
     assert.equal(getExcelColumnLetter(0), 'A');
     assert.equal(getExcelColumnLetter(25), 'Z');
     assert.equal(getExcelColumnLetter(26), 'AA');
     assert.equal(getExcelColumnLetter(28), 'AC');
+    assert.equal(getExcelColumnLetter(29), 'AD');
   });
 
   it('neutralizes formula prefixes in CSV output and generates valid SpreadsheetML XML', () => {
     const csv = buildCsvString(sampleRecords);
     assert.ok(csv.startsWith('\uFEFFID,Registration Code,'));
     assert.ok(csv.includes("'=HACK_FORMULA"));
+    assert.ok(csv.includes('Payment Screenshot URL'));
+    assert.ok(csv.includes('https://ik.imagekit.io/pratigya/payment-receipt-1.png'));
 
     const xml = buildExcelWorkbookXml(sampleRecords);
     assert.ok(xml.includes('<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"'));
     assert.ok(xml.includes('<Data ss:Type="String">PRT-EXH-112233</Data>'));
+    assert.ok(xml.includes('https://ik.imagekit.io/pratigya/payment-receipt-1.png'));
     assert.ok(xml.includes('<Data ss:Type="Number">1</Data>'));
   });
 

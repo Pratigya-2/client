@@ -16,7 +16,7 @@ export default function NepalLandscapeArtwork() {
       <svg
         viewBox="0 0 1100 620"
         preserveAspectRatio="xMidYMax slice"
-        className="absolute right-[-6%] bottom-[-2%] h-auto w-[min(980px,118vw)] opacity-90 sm:right-[-2%] sm:w-[min(960px,82vw)] lg:right-[0%] lg:w-[min(920px,68vw)] [mask-image:radial-gradient(ellipse_at_64%_58%,#000_62%,transparent_98%)]"
+        className="absolute right-[-6%] bottom-[-2%] h-auto w-[min(980px,118vw)] opacity-[0.55] transition-opacity duration-500 sm:right-[-2%] sm:w-[min(960px,82vw)] lg:right-[0%] lg:w-[min(920px,68vw)] [mask-image:radial-gradient(ellipse_at_64%_58%,#000_52%,transparent_95%)] dark:opacity-[0.42]"
       >
         <defs>
           {/* Light Mode Gradients */}

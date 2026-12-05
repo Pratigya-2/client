@@ -55,6 +55,64 @@ export default function WaterSurfaceCanvas() {
     const trailRibbons = [];
     const bubbles = [];
 
+    let seaFooterEl = null;
+    let inSeaFooter = false;
+    let diveFactor = 0;
+    let lastDipBurstAt = 0;
+
+    const getSeaWaterline = () => {
+      if (!seaFooterEl || !seaFooterEl.isConnected) {
+        seaFooterEl = document.querySelector('[data-sea-footer]');
+      }
+      if (!seaFooterEl) return null;
+      const rect = seaFooterEl.getBoundingClientRect();
+      // Top wavy edge sits across [rect.top, rect.top + 76]
+      return {
+        top: rect.top,
+        waterlineY: rect.top + 38,
+        bottom: rect.bottom,
+      };
+    };
+
+    const syncSeaFooterZone = (clientX, clientY, nowMs = performance.now()) => {
+      const seaZone = getSeaWaterline();
+      const enteringZone = Boolean(
+        seaZone && clientY >= seaZone.waterlineY - 14 && seaZone.bottom > 0
+      );
+
+      if (enteringZone && !inSeaFooter) {
+        inSeaFooter = true;
+        if (nowMs - lastDipBurstAt > 180) {
+          lastDipBurstAt = nowMs;
+          const dipY = Math.max(seaZone.top + 20, Math.min(clientY, seaZone.waterlineY + 18));
+          window.dispatchEvent(
+            new CustomEvent('pratigya:sea-dip', {
+              detail: { x: clientX, y: dipY, burst: true },
+            })
+          );
+        }
+        ensureLoopRunning();
+      } else if (!enteringZone && inSeaFooter) {
+        inSeaFooter = false;
+        // Re-emerge gracefully right above the wave crest
+        if (seaZone) {
+          head.x = clientX;
+          head.y = Math.min(clientY, seaZone.waterlineY - 14);
+          head.angle = -Math.PI / 3;
+          for (let i = 0; i < SEGMENTS; i += 1) {
+            spine[i].x = head.x;
+            spine[i].y = head.y + i * SEG_LEN * 0.65;
+          }
+          window.dispatchEvent(
+            new CustomEvent('pratigya:sea-dip', {
+              detail: { x: clientX, y: seaZone.waterlineY, burst: false },
+            })
+          );
+        }
+        ensureLoopRunning();
+      }
+    };
+
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = window.innerWidth;
@@ -100,11 +158,12 @@ export default function WaterSurfaceCanvas() {
 
     const handlePointerMove = (event) => {
       if (event.pointerType === 'touch') return;
+      const nowMs = performance.now();
       const firstEntry = !pointerActive;
       target.x = event.clientX;
       target.y = event.clientY;
       pointerActive = true;
-      lastMoveTime = performance.now();
+      lastMoveTime = nowMs;
 
       if (firstEntry) {
         head.x = event.clientX;
@@ -114,27 +173,39 @@ export default function WaterSurfaceCanvas() {
           spine[i].y = head.y;
         }
       }
-      ensureLoopRunning();
+      syncSeaFooterZone(event.clientX, event.clientY, nowMs);
+      if (!inSeaFooter || diveFactor < 1) {
+        ensureLoopRunning();
+      }
+    };
+
+    const handleScroll = () => {
+      if (!pointerActive) return;
+      syncSeaFooterZone(target.x, target.y, performance.now());
     };
 
     const handlePointerDown = (event) => {
       if (event.pointerType === 'touch') return;
+      const nowMs = performance.now();
       target.x = event.clientX;
       target.y = event.clientY;
       pointerActive = true;
-      lastMoveTime = performance.now();
+      lastMoveTime = nowMs;
+      syncSeaFooterZone(event.clientX, event.clientY, nowMs);
 
-      spawnWakeArc(event.clientX, event.clientY, head.angle, 1.5);
-      spawnWakeArc(event.clientX, event.clientY, head.angle + Math.PI * 0.12, 1.15);
-      for (let i = 0; i < 5; i += 1) {
-        spawnBubble(
-          spine[SEGMENTS - 1].x,
-          spine[SEGMENTS - 1].y,
-          head.angle,
-          1.35
-        );
+      if (!inSeaFooter) {
+        spawnWakeArc(event.clientX, event.clientY, head.angle, 1.5);
+        spawnWakeArc(event.clientX, event.clientY, head.angle + Math.PI * 0.12, 1.15);
+        for (let i = 0; i < 5; i += 1) {
+          spawnBubble(
+            spine[SEGMENTS - 1].x,
+            spine[SEGMENTS - 1].y,
+            head.angle,
+            1.35
+          );
+        }
+        ensureLoopRunning();
       }
-      ensureLoopRunning();
     };
 
     const handlePointerLeave = () => {
@@ -248,19 +319,46 @@ export default function WaterSurfaceCanvas() {
       const now = performance.now();
       const isDark = document.documentElement.classList.contains('dark');
       const idleMs = now - lastMoveTime;
-      const desiredVis = pointerActive && idleMs < 2200 ? 1 : 0;
-      pointerVisibility += (desiredVis - pointerVisibility) * 0.1;
+      const seaZone = getSeaWaterline();
 
-      if (pointerVisibility > 0.02) {
-        const dx = target.x - head.x;
-        const dy = target.y - head.y;
+      if (inSeaFooter) {
+        diveFactor = Math.min(1, diveFactor + 0.085);
+      } else {
+        diveFactor = Math.max(0, diveFactor - 0.11);
+      }
+
+      const desiredVis = pointerActive && !inSeaFooter && idleMs < 2200 ? 1 : 0;
+      pointerVisibility += (desiredVis - pointerVisibility) * 0.12;
+
+      const fishAlpha = inSeaFooter
+        ? Math.max(0, (1 - diveFactor) * (1 - diveFactor))
+        : pointerVisibility;
+
+      if (fishAlpha > 0.02) {
+        const diveGoalX = inSeaFooter
+          ? head.x + (target.x - head.x) * 0.18
+          : target.x;
+        const diveGoalY =
+          inSeaFooter && seaZone
+            ? seaZone.waterlineY + 26 * diveFactor
+            : target.y;
+
+        const dx = diveGoalX - head.x;
+        const dy = diveGoalY - head.y;
         const dist = Math.hypot(dx, dy);
 
         head.x += dx * 0.32;
         head.y += dy * 0.32;
         head.speed = dist;
 
-        if (dist > 0.45) {
+        if (inSeaFooter) {
+          // Pitch smoothly nose-down like diving head-first into ocean water
+          const diveAngleDiff = Math.atan2(
+            Math.sin(Math.PI / 2 - head.angle),
+            Math.cos(Math.PI / 2 - head.angle)
+          );
+          head.angle += diveAngleDiff * 0.28;
+        } else if (dist > 0.45) {
           const desiredAngle = Math.atan2(dy, dx);
           const angleDiff = Math.atan2(
             Math.sin(desiredAngle - head.angle),
@@ -289,7 +387,7 @@ export default function WaterSurfaceCanvas() {
           curr.y = baseY + Math.sin(segAngle + Math.PI / 2) * sway * 0.45;
         }
 
-        if (dist > 3.5 && now - lastWakeAt > 56) {
+        if (!inSeaFooter && dist > 3.5 && now - lastWakeAt > 56) {
           const boost = Math.min(1.35, 0.72 + dist / 95);
           spawnWakeArc(spine[1].x, spine[1].y, head.angle, boost);
           if (Math.random() < 0.6) {
@@ -298,7 +396,7 @@ export default function WaterSurfaceCanvas() {
           lastWakeAt = now;
         }
 
-        if (dist > 2 && now - lastRibAt > 22) {
+        if (!inSeaFooter && dist > 2 && now - lastRibAt > 22) {
           if (trailRibbons.length >= 34) trailRibbons.shift();
           trailRibbons.push({
             x: spine[SEGMENTS - 1].x,
@@ -390,11 +488,12 @@ export default function WaterSurfaceCanvas() {
         ctx.stroke();
       }
 
-      drawFishBody(isDark, pointerVisibility);
+      drawFishBody(isDark, fishAlpha);
 
-      // Pause loop completely once settled to keep CPU & GPU idle during reading/scrolling
+      // Pause loop completely once settled or submerged inside footer to keep CPU/GPU idle
       const hasWork =
-        pointerVisibility >= 0.02 ||
+        fishAlpha >= 0.02 ||
+        (inSeaFooter && diveFactor < 1) ||
         wakes.length > 0 ||
         trailRibbons.length > 0 ||
         bubbles.length > 0;
@@ -417,6 +516,7 @@ export default function WaterSurfaceCanvas() {
 
     resize();
     window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     document.addEventListener('pointerleave', handlePointerLeave);
@@ -425,6 +525,7 @@ export default function WaterSurfaceCanvas() {
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('pointerleave', handlePointerLeave);
