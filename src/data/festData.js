@@ -306,48 +306,106 @@ export const GUIDELINE_GROUPS = [
 
 export const GALLERY_PHOTOS = [
   {
-    src: '/pratigya-season1/image-1.svg',
+    src: '/pratigya-season1/gallery/engineering-darpan.jpeg',
     title: 'Official Ceremony',
     category: 'EVENT HIGHLIGHTS',
     alt: 'Official Engineering Darpan book handover ceremony at PRATIGYA Season 1',
+    description:
+      'Faculty members, guests, and student coordinators during the official Engineering Darpan magazine handover ceremony at PRATIGYA Season 1, School of Engineering, Far Western University.',
   },
   {
-    src: '/pratigya-season1/image-2.svg',
+    src: '/pratigya-season1/gallery/project-demonstration.jpeg',
     title: 'Project Demonstration',
     category: 'PROJECT EXHIBITION',
     alt: 'Students presenting an exhibition project',
+    description:
+      'Student teams demonstrating working engineering prototypes, live test setups, and practical project functionality to judges and exhibition visitors.',
   },
   {
-    src: '/pratigya-season1/image-3.svg',
+    src: '/pratigya-season1/gallery/engineering-innovation.jpeg',
     title: 'Engineering Innovation',
     category: 'STUDENT PROJECTS',
     alt: 'Student demonstrating an engineering model',
+    description:
+      'Participants explaining original design ideas, engineering problem-solving approaches, and hands-on technical builds built during Season 1.',
   },
   {
-    src: '/pratigya-season1/image-4.svg',
+    src: '/pratigya-season1/gallery/madan-chowk.jpeg',
     title: 'Madan Chowk Model',
     category: 'CIVIL ENGINEERING',
     alt: 'Madan Chowk infrastructure model',
+    description:
+      'Detailed physical civil engineering scale model depicting the Madan Chowk intersection, road planning, and local urban infrastructure layout.',
   },
   {
-    src: '/pratigya-season1/image-5.svg',
+    src: '/pratigya-season1/gallery/infrastructure-design.jpeg',
     title: 'Infrastructure Design',
     category: 'ENGINEERING MODELS',
     alt: 'Students presenting an infrastructure model',
+    description:
+      'Civil and structural engineering students presenting physical site models, modern building layouts, and regional development concepts.',
   },
   {
-    src: '/pratigya-season1/image-6.svg',
+    src: '/pratigya-season1/gallery/bridge-engineering.jpeg',
     title: 'Bridge Engineering',
     category: 'CIVIL ENGINEERING',
     alt: 'Bridge and landscape engineering model',
+    description:
+      'Scale bridge and terrain infrastructure model illustrating structural span geometry, truss stability, and river-crossing connectivity.',
   },
   {
-    src: '/pratigya-season1/image-7.svg',
+    src: '/pratigya-season1/gallery/smart-city.jpeg',
     title: 'Smart City Projects',
     category: 'INNOVATION SHOWCASE',
     alt: 'Smart city and renewable energy model',
+    description:
+      'Integrated smart city and renewable energy showcase demonstrating sustainable urban planning, solar power integration, and connected utilities.',
   },
 ];
+// export const GALLERY_PHOTOS = [
+//   {
+//     src: '/pratigya-season1/image-1.svg',
+//     title: 'Official Ceremony',
+//     category: 'EVENT HIGHLIGHTS',
+//     alt: 'Official Engineering Darpan book handover ceremony at PRATIGYA Season 1',
+//   },
+//   {
+//     src: '/pratigya-season1/image-2.svg',
+//     title: 'Project Demonstration',
+//     category: 'PROJECT EXHIBITION',
+//     alt: 'Students presenting an exhibition project',
+//   },
+//   {
+//     src: '/pratigya-season1/image-3.svg',
+//     title: 'Engineering Innovation',
+//     category: 'STUDENT PROJECTS',
+//     alt: 'Student demonstrating an engineering model',
+//   },
+//   {
+//     src: '/pratigya-season1/image-4.svg',
+//     title: 'Madan Chowk Model',
+//     category: 'CIVIL ENGINEERING',
+//     alt: 'Madan Chowk infrastructure model',
+//   },
+//   {
+//     src: '/pratigya-season1/image-5.svg',
+//     title: 'Infrastructure Design',
+//     category: 'ENGINEERING MODELS',
+//     alt: 'Students presenting an infrastructure model',
+//   },
+//   {
+//     src: '/pratigya-season1/image-6.svg',
+//     title: 'Bridge Engineering',
+//     category: 'CIVIL ENGINEERING',
+//     alt: 'Bridge and landscape engineering model',
+//   },
+//   {
+//     src: '/pratigya-season1/image-7.svg',
+//     title: 'Smart City Projects',
+//     category: 'INNOVATION SHOWCASE',
+//     alt: 'Smart city and renewable energy model',
+//   },
+// ];
 
 export const SPONSOR_TIERS = [
   {

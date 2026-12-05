@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { GALLERY_PHOTOS } from '../data/festData.js';
 import SectionHeader from './SectionHeader.jsx';
 
 /**
  * PRATIGYA Season 1 asymmetric masonry gallery and accessible fullscreen lightbox.
- * Supports mouse/touch taps, backdrop close, and keyboard navigation (Escape, Left, Right).
+ * Portaled directly into `document.body` so parent route/scroll transforms never
+ * displace the centered dialog or cover it with the sticky navbar.
  */
 export default function GallerySection() {
   const [activeIndex, setActiveIndex] = useState(null);
   const lastTriggerRef = useRef(null);
   const closeBtnRef = useRef(null);
+  const touchStartXRef = useRef(null);
 
   const isLightboxOpen = activeIndex !== null;
   const activePhoto = isLightboxOpen ? GALLERY_PHOTOS[activeIndex] : null;
@@ -22,8 +25,11 @@ export default function GallerySection() {
 
   const closeLightbox = useCallback(() => {
     setActiveIndex(null);
-    if (lastTriggerRef.current) {
-      lastTriggerRef.current.focus();
+    const triggerEl = lastTriggerRef.current;
+    if (triggerEl && typeof triggerEl.focus === 'function') {
+      requestAnimationFrame(() => {
+        triggerEl.focus({ preventScroll: true });
+      });
     }
   }, []);
 
@@ -37,13 +43,13 @@ export default function GallerySection() {
     );
   }, []);
 
-  // Lock body scroll and attach Escape / Arrow key shortcuts while lightbox is active
+  // Lock body scroll without jumping scroll position and support keyboard shortcuts
   useEffect(() => {
     if (!isLightboxOpen) return undefined;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    closeBtnRef.current?.focus();
+    closeBtnRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') closeLightbox();
@@ -57,6 +63,126 @@ export default function GallerySection() {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isLightboxOpen, closeLightbox, showNext, showPrevious]);
+
+  const handleTouchStart = (event) => {
+    touchStartXRef.current = event.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (event) => {
+    if (touchStartXRef.current === null) return;
+    const endX = event.changedTouches?.[0]?.clientX ?? touchStartXRef.current;
+    const deltaX = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(deltaX) >= 45) {
+      if (deltaX < 0) showNext();
+      else showPrevious();
+    }
+  };
+
+  const lightboxModal =
+    isLightboxOpen && activePhoto && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gallery-lightbox-title"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) closeLightbox();
+            }}
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-[#020c18]/88 p-3 backdrop-blur-md sm:p-6"
+          >
+            <div
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+              className="relative flex max-h-[92svh] w-full max-w-[960px] flex-col overflow-hidden rounded-3xl border border-[#7dd3fc]/25 bg-[#04192e]/95 text-white shadow-[0_28px_90px_rgba(0,0,0,0.72)]"
+            >
+              {/* Top Bar with Category Badge, Counter, and Close Button */}
+              <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-6">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="rounded-full border border-[#5eead4]/35 bg-[#0e8599]/20 px-3 py-0.5 text-[11px] font-extrabold tracking-[0.16em] text-[#5eead4] uppercase">
+                    {activePhoto.category}
+                  </span>
+                  <span className="font-mono text-xs font-bold text-[#9cc7de]">
+                    {activeIndex + 1} / {GALLERY_PHOTOS.length}
+                  </span>
+                </div>
+
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  onClick={closeLightbox}
+                  aria-label="Close image preview"
+                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-[#0e8599]"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* Centered Image Stage with Left / Right Controls */}
+              <div className="relative flex min-h-0 flex-1 items-center justify-center bg-[#020e1c]/80 p-3 sm:px-16 sm:py-5">
+                <button
+                  type="button"
+                  onClick={showPrevious}
+                  aria-label="Previous image"
+                  className="hidden h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#04192e]/85 text-white shadow-lg transition-colors hover:border-[#5eead4] hover:bg-[#0e8599] sm:absolute sm:top-1/2 sm:left-3.5 sm:flex sm:-translate-y-1/2"
+                >
+                  <ChevronLeft size={22} />
+                </button>
+
+                <img
+                  src={activePhoto.src}
+                  alt={activePhoto.alt}
+                  className="max-h-[52svh] w-auto max-w-full rounded-xl object-contain shadow-[0_16px_48px_rgba(0,0,0,0.45)] sm:max-h-[60svh]"
+                />
+
+                <button
+                  type="button"
+                  onClick={showNext}
+                  aria-label="Next image"
+                  className="hidden h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#04192e]/85 text-white shadow-lg transition-colors hover:border-[#5eead4] hover:bg-[#0e8599] sm:absolute sm:top-1/2 sm:right-3.5 sm:flex sm:-translate-y-1/2"
+                >
+                  <ChevronRight size={22} />
+                </button>
+              </div>
+
+              {/* Title, Description, and Mobile Left/Right Controls */}
+              <div className="border-t border-white/10 bg-[#051d36]/95 px-4 py-4 sm:px-6">
+                <h4
+                  id="gallery-lightbox-title"
+                  className="font-display text-base font-bold text-white sm:text-xl"
+                >
+                  {activePhoto.title}
+                </h4>
+                <p className="mt-1 text-xs leading-relaxed text-[#bdd4e8] sm:text-sm">
+                  {activePhoto.description || activePhoto.alt}
+                </p>
+
+                <div className="mt-3 flex items-center justify-between gap-3 sm:hidden">
+                  <button
+                    type="button"
+                    onClick={showPrevious}
+                    aria-label="Previous image"
+                    className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 text-xs font-bold text-white transition-colors hover:bg-[#0e8599]"
+                  >
+                    <ChevronLeft size={16} />
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    onClick={showNext}
+                    aria-label="Next image"
+                    className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 text-xs font-bold text-white transition-colors hover:bg-[#0e8599]"
+                  >
+                    Next
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
 
   return (
     <section
@@ -75,7 +201,7 @@ export default function GallerySection() {
             {String(GALLERY_PHOTOS.length).padStart(2, '0')} PHOTOGRAPHS
           </span>
           <span className="text-xs text-[#707f91] dark:text-[#93a7cf]">
-            A glimpse into innovation and creativity
+            Click any photograph to view details
           </span>
         </div>
 
@@ -128,60 +254,7 @@ export default function GallerySection() {
         </div>
       </div>
 
-      {/* Fullscreen Lightbox Dialog */}
-      {isLightboxOpen && activePhoto && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Image preview"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) closeLightbox();
-          }}
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#050a16]/96 px-3 py-16 sm:px-16 sm:py-14"
-        >
-          <button
-            ref={closeBtnRef}
-            type="button"
-            onClick={closeLightbox}
-            aria-label="Close image preview"
-            className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-[#b58b35] sm:right-6"
-          >
-            <X size={24} />
-          </button>
-
-          <button
-            type="button"
-            onClick={showPrevious}
-            aria-label="Previous image"
-            className="absolute bottom-5 left-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-[#b58b35] sm:top-1/2 sm:bottom-auto sm:left-6 sm:h-12 sm:w-12 sm:-translate-y-1/2"
-          >
-            <ChevronLeft size={22} />
-          </button>
-
-          <div className="flex h-full w-full max-w-[1100px] flex-col items-center justify-center">
-            <img
-              src={activePhoto.src}
-              alt={activePhoto.alt}
-              className="max-h-[calc(100%-64px)] max-w-full rounded-lg object-contain shadow-[0_15px_60px_rgba(0,0,0,0.4)]"
-            />
-            <div className="flex w-full items-center justify-between gap-4 pt-3 text-xs text-white sm:pt-4 sm:text-sm">
-              <span className="font-semibold">{activePhoto.title}</span>
-              <span className="font-bold text-[#d8b86b]">
-                {activeIndex + 1} / {GALLERY_PHOTOS.length}
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={showNext}
-            aria-label="Next image"
-            className="absolute right-4 bottom-5 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-[#b58b35] sm:top-1/2 sm:right-6 sm:bottom-auto sm:h-12 sm:w-12 sm:-translate-y-1/2"
-          >
-            <ChevronRight size={22} />
-          </button>
-        </div>
-      )}
+      {lightboxModal}
     </section>
   );
 }
