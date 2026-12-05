@@ -2,9 +2,11 @@ import { getAuthToken } from './authApi.js';
 
 /**
  * API client for PRATIGYA 2.0 registration endpoints.
- * Automatically attaches Bearer tokens when a user or admin is logged in.
+ * Automatically attaches Bearer tokens when a user or admin is logged in and applies
+ * `AbortController` timeouts so slow or unstable Wi-Fi connections fail cleanly.
  */
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const REQUEST_TIMEOUT_MS = 15000;
 
 async function parseJsonSafe(response) {
   try {
@@ -22,22 +24,41 @@ function getAuthHeaders(extra = {}) {
   };
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutErrorMsg) {
+  const controller = new AbortController();
+  const timeoutId =
+    typeof window !== 'undefined'
+      ? window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+      : null;
+
+  try {
+    return await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new Error('Request timed out on slow connection. Please try again.');
+    }
+    throw new Error(timeoutErrorMsg);
+  } finally {
+    if (timeoutId !== null) window.clearTimeout(timeoutId);
+  }
+}
+
 /**
  * Submits a new competition registration to `POST /api/registrations`.
  */
 export async function submitRegistration(payload) {
-  let response;
-  try {
-    response = await fetch(`${API_BASE}/api/registrations`, {
+  const response = await fetchWithTimeout(
+    `${API_BASE}/api/registrations`,
+    {
       method: 'POST',
       headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(payload),
-    });
-  } catch {
-    throw new Error(
-      'Unable to reach the registration server. Please check your connection and try again.'
-    );
-  }
+    },
+    'Unable to reach the registration server. Please check your connection and try again.'
+  );
 
   const data = await parseJsonSafe(response);
 
@@ -62,12 +83,11 @@ export async function submitRegistration(payload) {
  */
 export async function lookupRegistrationCode(code) {
   const query = new URLSearchParams({ code: String(code || '').trim() }).toString();
-  let response;
-  try {
-    response = await fetch(`${API_BASE}/api/registrations/lookup?${query}`);
-  } catch {
-    throw new Error('Unable to reach the registration service right now.');
-  }
+  const response = await fetchWithTimeout(
+    `${API_BASE}/api/registrations/lookup?${query}`,
+    {},
+    'Unable to reach the registration service right now.'
+  );
 
   const data = await parseJsonSafe(response);
   if (!response.ok) {
@@ -82,14 +102,11 @@ export async function lookupRegistrationCode(code) {
  * Fetches all registrations belonging to the logged-in participant (`GET /api/registrations/mine`).
  */
 export async function fetchMyRegistrations() {
-  let response;
-  try {
-    response = await fetch(`${API_BASE}/api/registrations/mine`, {
-      headers: getAuthHeaders(),
-    });
-  } catch {
-    throw new Error('Unable to reach the registration server right now.');
-  }
+  const response = await fetchWithTimeout(
+    `${API_BASE}/api/registrations/mine`,
+    { headers: getAuthHeaders() },
+    'Unable to reach the registration server right now.'
+  );
 
   const data = await parseJsonSafe(response);
   if (!response.ok) {
@@ -116,14 +133,11 @@ export async function fetchRegistrations(params = {}) {
   const query = searchParams.toString();
   const url = `${API_BASE}/api/registrations${query ? `?${query}` : ''}`;
 
-  let response;
-  try {
-    response = await fetch(url, {
-      headers: getAuthHeaders(),
-    });
-  } catch {
-    throw new Error('Unable to reach the registration service right now.');
-  }
+  const response = await fetchWithTimeout(
+    url,
+    { headers: getAuthHeaders() },
+    'Unable to reach the registration service right now.'
+  );
 
   const data = await parseJsonSafe(response);
 
@@ -142,16 +156,15 @@ export async function fetchRegistrations(params = {}) {
  * Admin-only: Updates a registration's review status (`PATCH /api/registrations/:id/status`).
  */
 export async function updateRegistrationStatus(id, status) {
-  let response;
-  try {
-    response = await fetch(`${API_BASE}/api/registrations/${id}/status`, {
+  const response = await fetchWithTimeout(
+    `${API_BASE}/api/registrations/${id}/status`,
+    {
       method: 'PATCH',
       headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ status }),
-    });
-  } catch {
-    throw new Error('Unable to reach the registration server to update status.');
-  }
+    },
+    'Unable to reach the registration server to update status.'
+  );
 
   const data = await parseJsonSafe(response);
 

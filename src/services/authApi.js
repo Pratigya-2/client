@@ -1,15 +1,21 @@
 /**
- * Frontend API & token helpers for participant Sign-Up, User/Admin Login,
- * session hydration (`GET /api/auth/me`), and saving user profile defaults.
+ * Frontend API & prefixed session token (`pratigya_session_token` -> `pratigya_sess_...`)
+ * helpers for Sign-Up, User/Admin Login, 3-step Forgot Password reset, and Profile saving.
  */
 
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/+$/, '');
-const TOKEN_STORAGE_KEY = 'pratigya-auth-token';
+const TOKEN_STORAGE_KEY = 'pratigya_session_token';
+const LEGACY_TOKEN_STORAGE_KEY = 'pratigya-auth-token';
+const AUTH_TIMEOUT_MS = 15000;
 
 export function getAuthToken() {
   if (typeof window === 'undefined') return null;
   try {
-    return window.localStorage.getItem(TOKEN_STORAGE_KEY) || null;
+    return (
+      window.localStorage.getItem(TOKEN_STORAGE_KEY) ||
+      window.localStorage.getItem(LEGACY_TOKEN_STORAGE_KEY) ||
+      null
+    );
   } catch {
     return null;
   }
@@ -20,8 +26,10 @@ export function setAuthToken(token) {
   try {
     if (token) {
       window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      window.localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
     } else {
       window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+      window.localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
     }
   } catch {
     // Ignore storage errors in restricted contexts
@@ -41,11 +49,25 @@ async function parseJsonSafe(response) {
 }
 
 async function requestAuthJson(path, options = {}) {
+  const controller = new AbortController();
+  const timeoutId =
+    typeof window !== 'undefined'
+      ? window.setTimeout(() => controller.abort(), AUTH_TIMEOUT_MS)
+      : null;
+
   let response;
   try {
-    response = await fetch(`${API_BASE}${path}`, options);
-  } catch {
-    throw new Error('Unable to reach the authentication server. Please try again.');
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      signal: controller.signal,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new Error('Request timed out on slow connection. Please try again.');
+    }
+    throw new Error('Unable to reach the authentication server. Please check your connection.');
+  } finally {
+    if (timeoutId !== null) window.clearTimeout(timeoutId);
   }
 
   const data = await parseJsonSafe(response);
@@ -71,6 +93,33 @@ export function signupAccount(payload) {
 
 export function loginAccount(payload) {
   return requestAuthJson('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function requestForgotPasswordCode(email, token = getAuthToken()) {
+  return requestAuthJson('/api/auth/forgot-password', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function verifyResetCode(payload) {
+  return requestAuthJson('/api/auth/verify-reset-code', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function submitPasswordReset(payload) {
+  return requestAuthJson('/api/auth/reset-password', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

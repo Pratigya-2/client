@@ -5,12 +5,14 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  KeyRound,
   Loader2,
   LogOut,
   Save,
   ShieldCheck,
   User,
 } from 'lucide-react';
+import GlassSelect from '../components/GlassSelect.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { COMPETITION_LABELS, REGISTRATION_OPTIONS } from '../data/festData.js';
@@ -193,6 +195,13 @@ export default function ProfilePage({ onSuccess, onError }) {
               Register for a program
               <ArrowRight size={15} />
             </Link>
+            <Link
+              to="/forgot-password"
+              className="btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold"
+            >
+              <KeyRound size={15} />
+              Reset password
+            </Link>
             <button
               type="button"
               onClick={logout}
@@ -245,22 +254,17 @@ export default function ProfilePage({ onSuccess, onError }) {
                   />
                 </label>
 
-                <label className="flex flex-col gap-1.5 text-sm font-bold text-[#143f6b] dark:text-[#d8effc]">
+                <div className="flex min-w-0 flex-col gap-1.5 text-sm font-bold text-[#143f6b] dark:text-[#d8effc]">
                   <span>Education level</span>
-                  <select
+                  <GlassSelect
                     name="educationLevel"
                     value={profileForm.educationLevel}
                     onChange={handleFieldChange}
-                    className={INPUT_CLASS}
-                  >
-                    <option value="">Select your level</option>
-                    {REGISTRATION_OPTIONS.educationLevels.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    options={REGISTRATION_OPTIONS.educationLevels}
+                    placeholder="Select your level"
+                    ariaLabel="Education level"
+                  />
+                </div>
               </div>
 
               <label className="flex flex-col gap-1.5 text-sm font-bold text-[#143f6b] dark:text-[#d8effc]">

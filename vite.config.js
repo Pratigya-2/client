@@ -5,11 +5,25 @@ import tailwindcss from '@tailwindcss/vite';
 /**
  * Vite configuration for PRATIGYA 2.0 frontend.
  * - Enables React Fast Refresh and Tailwind CSS v4 Vite integration.
- * - Proxies `/api/*` calls to the Express backend on port 5001 during local dev
- *   (avoids macOS Control Center / AirPlay Receiver on port 5000).
+ * - Separates stable vendor bundles for fast incremental caching on slow Wi-Fi.
+ * - Proxies `/api/*` calls to the Express backend on port 5001 during local dev.
  */
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('lucide-react')) return 'vendor-icons';
+            if (id.includes('react-router')) return 'vendor-router';
+            if (id.includes('react')) return 'vendor-react';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {

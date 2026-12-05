@@ -14,6 +14,7 @@ import {
   COMPETITION_LABELS,
   REGISTRATION_OPTIONS,
 } from '../data/festData.js';
+import GlassSelect from './GlassSelect.jsx';
 import { submitRegistration } from '../services/registrationApi.js';
 import {
   buildRegistrationPayload,
@@ -50,15 +51,15 @@ function applyProfileToForm(baseState, account, overwrite = false) {
  */
 function FormField({ label, error, help, full = false, children }) {
   return (
-    <label
-      className={`flex flex-col gap-1.5 text-[0.88rem] font-bold text-[#29445f] dark:text-[#d5e3ff] ${
+    <div
+      className={`flex min-w-0 flex-col gap-1.5 text-[0.88rem] font-bold text-[#0f2942] dark:text-[#d8effc] ${
         full ? 'sm:col-span-2' : ''
       }`}
     >
       <span>{label}</span>
       {children}
       {help && (
-        <span className="text-xs font-normal text-[#65798b] dark:text-[#93a7cf]">
+        <span className="text-xs font-normal text-[#4b6982] dark:text-[#89b4cf]">
           {help}
         </span>
       )}
@@ -70,7 +71,7 @@ function FormField({ label, error, help, full = false, children }) {
           {error}
         </span>
       )}
-    </label>
+    </div>
   );
 }
 
@@ -426,7 +427,7 @@ export default function RegistrationForm({
             className={`${INPUT_BASE_CLASS} ${
               fieldErrors.fullName
                 ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                : 'border-[#cbd9e6] dark:border-[#243d70]'
+                : 'border-[#cfe3f0] dark:border-[#1e4a73]'
             }`}
           />
         </FormField>
@@ -444,7 +445,7 @@ export default function RegistrationForm({
             className={`${INPUT_BASE_CLASS} ${
               fieldErrors.email
                 ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                : 'border-[#cbd9e6] dark:border-[#243d70]'
+                : 'border-[#cfe3f0] dark:border-[#1e4a73]'
             }`}
           />
         </FormField>
@@ -462,7 +463,7 @@ export default function RegistrationForm({
             className={`${INPUT_BASE_CLASS} ${
               fieldErrors.phone
                 ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                : 'border-[#cbd9e6] dark:border-[#243d70]'
+                : 'border-[#cfe3f0] dark:border-[#1e4a73]'
             }`}
           />
         </FormField>
@@ -479,30 +480,21 @@ export default function RegistrationForm({
             className={`${INPUT_BASE_CLASS} ${
               fieldErrors.institution
                 ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                : 'border-[#cbd9e6] dark:border-[#243d70]'
+                : 'border-[#cfe3f0] dark:border-[#1e4a73]'
             }`}
           />
         </FormField>
 
         <FormField label="Education level *" error={fieldErrors.educationLevel}>
-          <select
+          <GlassSelect
             name="educationLevel"
             value={formValues.educationLevel}
             onChange={handleFieldChange}
-            required
-            className={`${INPUT_BASE_CLASS} ${
-              fieldErrors.educationLevel
-                ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                : 'border-[#cbd9e6] dark:border-[#243d70]'
-            }`}
-          >
-            <option value="">Select your level</option>
-            {REGISTRATION_OPTIONS.educationLevels.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            options={REGISTRATION_OPTIONS.educationLevels}
+            placeholder="Select your level"
+            error={Boolean(fieldErrors.educationLevel)}
+            ariaLabel="Education level"
+          />
         </FormField>
 
         <FormField label="District or municipality *" error={fieldErrors.location}>
@@ -516,7 +508,7 @@ export default function RegistrationForm({
             className={`${INPUT_BASE_CLASS} ${
               fieldErrors.location
                 ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                : 'border-[#cbd9e6] dark:border-[#243d70]'
+                : 'border-[#cfe3f0] dark:border-[#1e4a73]'
             }`}
           />
         </FormField>
@@ -532,7 +524,7 @@ export default function RegistrationForm({
             className={`${INPUT_BASE_CLASS} ${
               fieldErrors.teamName
                 ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                : 'border-[#cbd9e6] dark:border-[#243d70]'
+                : 'border-[#cfe3f0] dark:border-[#1e4a73]'
             }`}
           />
         </FormField>
@@ -553,7 +545,7 @@ export default function RegistrationForm({
             className={`${INPUT_BASE_CLASS} min-h-[88px] resize-y ${
               fieldErrors.teamMembers
                 ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                : 'border-[#cbd9e6] dark:border-[#243d70]'
+                : 'border-[#cfe3f0] dark:border-[#1e4a73]'
             }`}
           />
         </FormField>
@@ -561,11 +553,11 @@ export default function RegistrationForm({
 
       {/* Dynamic Competition-Specific Fieldset */}
       {isExhibition ? (
-        <fieldset className="liquid-glass rounded-2xl p-4 sm:p-5">
-          <legend className="px-2 text-sm font-extrabold text-[#203d5c] dark:text-[#eef4ff]">
+        <fieldset className="liquid-glass min-w-0 rounded-2xl p-4 sm:p-5">
+          <legend className="px-2 text-sm font-extrabold text-[#0f2942] dark:text-[#ebf8ff]">
             Project Exhibition / Model Making entry
           </legend>
-          <p className="mb-4 text-xs leading-relaxed text-[#53677f] dark:text-[#93a7cf]">
+          <p className="mb-4 text-xs leading-relaxed text-[#4b6982] dark:text-[#89b4cf]">
             Present a project, prototype or physical model that addresses a real need. Select an
             exhibition theme, explain the problem and how your entry works, and include a demo
             link if available. Team-size and display requirements will be announced by the
@@ -574,24 +566,15 @@ export default function RegistrationForm({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField label="Competition theme *" error={fieldErrors.theme} full>
-              <select
+              <GlassSelect
                 name="theme"
                 value={formValues.theme}
                 onChange={handleFieldChange}
-                required
-                className={`${INPUT_BASE_CLASS} ${
-                  fieldErrors.theme
-                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
-                }`}
-              >
-                <option value="">Select a theme</option>
-                {REGISTRATION_OPTIONS.exhibitionThemes.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                options={REGISTRATION_OPTIONS.exhibitionThemes}
+                placeholder="Select a theme"
+                error={Boolean(fieldErrors.theme)}
+                ariaLabel="Exhibition competition theme"
+              />
             </FormField>
 
             <FormField label="Project title *" error={fieldErrors.projectTitle}>
@@ -604,30 +587,21 @@ export default function RegistrationForm({
                 className={`${INPUT_BASE_CLASS} ${
                   fieldErrors.projectTitle
                     ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                    : 'border-[#cfe3f0] dark:border-[#1e4a73]'
                 }`}
               />
             </FormField>
 
             <FormField label="Project area *" error={fieldErrors.projectArea}>
-              <select
+              <GlassSelect
                 name="projectArea"
                 value={formValues.projectArea}
                 onChange={handleFieldChange}
-                required
-                className={`${INPUT_BASE_CLASS} ${
-                  fieldErrors.projectArea
-                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
-                }`}
-              >
-                <option value="">Select an area</option>
-                {REGISTRATION_OPTIONS.projectAreas.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                options={REGISTRATION_OPTIONS.projectAreas}
+                placeholder="Select an area"
+                error={Boolean(fieldErrors.projectArea)}
+                ariaLabel="Project area"
+              />
             </FormField>
 
             <FormField label="Project summary *" error={fieldErrors.projectSummary} full>
@@ -642,7 +616,7 @@ export default function RegistrationForm({
                 className={`${INPUT_BASE_CLASS} min-h-[100px] resize-y ${
                   fieldErrors.projectSummary
                     ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                    : 'border-[#cfe3f0] dark:border-[#1e4a73]'
                 }`}
               />
             </FormField>
@@ -663,18 +637,18 @@ export default function RegistrationForm({
                 className={`${INPUT_BASE_CLASS} ${
                   fieldErrors.demoUrl
                     ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                    : 'border-[#cfe3f0] dark:border-[#1e4a73]'
                 }`}
               />
             </FormField>
           </div>
         </fieldset>
       ) : isHackathon ? (
-        <fieldset className="liquid-glass rounded-2xl p-4 sm:p-5">
-          <legend className="px-2 text-sm font-extrabold text-[#203d5c] dark:text-[#eef4ff]">
+        <fieldset className="liquid-glass min-w-0 rounded-2xl p-4 sm:p-5">
+          <legend className="px-2 text-sm font-extrabold text-[#0f2942] dark:text-[#ebf8ff]">
             Idea-verse 2026 ideathon entry
           </legend>
-          <p className="mb-4 text-xs leading-relaxed text-[#53677f] dark:text-[#93a7cf]">
+          <p className="mb-4 text-xs leading-relaxed text-[#4b6982] dark:text-[#89b4cf]">
             Choose one of the four ideathon themes, describe the real-world problem and who it
             affects, then outline your proposed solution and the tools or technologies you may
             use. Prepare to pitch the idea; team-size and presentation rules will be announced
@@ -683,24 +657,15 @@ export default function RegistrationForm({
 
           <div className="grid grid-cols-1 gap-4">
             <FormField label="Ideathon theme *" error={fieldErrors.preferredTheme}>
-              <select
+              <GlassSelect
                 name="preferredTheme"
                 value={formValues.preferredTheme}
                 onChange={handleFieldChange}
-                required
-                className={`${INPUT_BASE_CLASS} ${
-                  fieldErrors.preferredTheme
-                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
-                }`}
-              >
-                <option value="">Select a theme</option>
-                {REGISTRATION_OPTIONS.ideathonThemes.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                options={REGISTRATION_OPTIONS.ideathonThemes}
+                placeholder="Select a theme"
+                error={Boolean(fieldErrors.preferredTheme)}
+                ariaLabel="Ideathon theme"
+              />
             </FormField>
 
             <FormField
@@ -718,7 +683,7 @@ export default function RegistrationForm({
                 className={`${INPUT_BASE_CLASS} min-h-[100px] resize-y ${
                   fieldErrors.problemStatement
                     ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                    : 'border-[#cfe3f0] dark:border-[#1e4a73]'
                 }`}
               />
             </FormField>
@@ -738,18 +703,18 @@ export default function RegistrationForm({
                 className={`${INPUT_BASE_CLASS} min-h-[88px] resize-y ${
                   fieldErrors.techStack
                     ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                    : 'border-[#cfe3f0] dark:border-[#1e4a73]'
                 }`}
               />
             </FormField>
           </div>
         </fieldset>
       ) : (
-        <fieldset className="liquid-glass rounded-2xl p-4 sm:p-5">
-          <legend className="px-2 text-sm font-extrabold text-[#203d5c] dark:text-[#eef4ff]">
+        <fieldset className="liquid-glass min-w-0 rounded-2xl p-4 sm:p-5">
+          <legend className="px-2 text-sm font-extrabold text-[#0f2942] dark:text-[#ebf8ff]">
             Robotics competition entry
           </legend>
-          <p className="mb-4 text-xs leading-relaxed text-[#53677f] dark:text-[#93a7cf]">
+          <p className="mb-4 text-xs leading-relaxed text-[#4b6982] dark:text-[#89b4cf]">
             Select a robotics theme and category, name your robot or autonomous system, and
             outline its mechanical build, sensors, and control electronics. Arena dimensions and
             technical inspection rules will be announced by the committee.
@@ -757,24 +722,15 @@ export default function RegistrationForm({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField label="Robotics theme *" error={fieldErrors.roboticsTheme} full>
-              <select
+              <GlassSelect
                 name="roboticsTheme"
                 value={formValues.roboticsTheme}
                 onChange={handleFieldChange}
-                required
-                className={`${INPUT_BASE_CLASS} ${
-                  fieldErrors.roboticsTheme
-                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
-                }`}
-              >
-                <option value="">Select a theme</option>
-                {REGISTRATION_OPTIONS.roboticsThemes.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                options={REGISTRATION_OPTIONS.roboticsThemes}
+                placeholder="Select a theme"
+                error={Boolean(fieldErrors.roboticsTheme)}
+                ariaLabel="Robotics theme"
+              />
             </FormField>
 
             <FormField label="Bot / system name *" error={fieldErrors.robotName}>
@@ -788,30 +744,21 @@ export default function RegistrationForm({
                 className={`${INPUT_BASE_CLASS} ${
                   fieldErrors.robotName
                     ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                    : 'border-[#cfe3f0] dark:border-[#1e4a73]'
                 }`}
               />
             </FormField>
 
             <FormField label="Robotics category *" error={fieldErrors.roboticsCategory}>
-              <select
+              <GlassSelect
                 name="roboticsCategory"
                 value={formValues.roboticsCategory}
                 onChange={handleFieldChange}
-                required
-                className={`${INPUT_BASE_CLASS} ${
-                  fieldErrors.roboticsCategory
-                    ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
-                }`}
-              >
-                <option value="">Select a category</option>
-                {REGISTRATION_OPTIONS.roboticsCategories.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                options={REGISTRATION_OPTIONS.roboticsCategories}
+                placeholder="Select a category"
+                error={Boolean(fieldErrors.roboticsCategory)}
+                ariaLabel="Robotics category"
+              />
             </FormField>
 
             <FormField
@@ -830,7 +777,7 @@ export default function RegistrationForm({
                 className={`${INPUT_BASE_CLASS} min-h-[100px] resize-y ${
                   fieldErrors.robotSummary
                     ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                    : 'border-[#cfe3f0] dark:border-[#1e4a73]'
                 }`}
               />
             </FormField>
@@ -851,7 +798,7 @@ export default function RegistrationForm({
                 className={`${INPUT_BASE_CLASS} ${
                   fieldErrors.demoUrl
                     ? 'border-[#b94a3b] dark:border-[#ff8a80]'
-                    : 'border-[#cbd9e6] dark:border-[#243d70]'
+                    : 'border-[#cfe3f0] dark:border-[#1e4a73]'
                 }`}
               />
             </FormField>
@@ -860,7 +807,7 @@ export default function RegistrationForm({
       )}
 
       {/* Payment Section */}
-      <fieldset className="liquid-glass rounded-2xl p-4 sm:p-5">
+      <fieldset className="liquid-glass min-w-0 rounded-2xl p-4 sm:p-5">
         <legend className="px-2 text-sm font-extrabold text-[#0f2942] dark:text-[#ebf8ff]">
           Registration payment
         </legend>
@@ -875,7 +822,7 @@ export default function RegistrationForm({
 
         <div className="space-y-4">
           <div>
-            <span className="mb-2 block text-[0.88rem] font-bold text-[#29445f] dark:text-[#d5e3ff]">
+            <span className="mb-2 block text-[0.88rem] font-bold text-[#0f2942] dark:text-[#d8effc]">
               Payment method *
             </span>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -890,12 +837,12 @@ export default function RegistrationForm({
                 return (
                   <label
                     key={opt.value}
-                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-all ${
+                    className={`flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-all ${
                       selected
-                        ? 'border-[#16877f] bg-[#f0f8f6] text-[#174e91] ring-2 ring-[#16877f]/25 dark:border-[#38e1ff] dark:bg-[#0f2652] dark:text-[#eef4ff] dark:ring-[#38e1ff]/30'
+                        ? 'border-[#0e8599] bg-[#ebf9fa]/90 text-[#0f5da8] ring-2 ring-[#0e8599]/25 dark:border-[#5eead4] dark:bg-[#083047]/85 dark:text-[#ebf8ff] dark:ring-[#5eead4]/25'
                         : fieldErrors.paymentMethod
-                          ? 'border-[#b94a3b] bg-white hover:border-[#16877f] dark:border-[#ff8a80] dark:bg-[#0c1a3e]'
-                          : 'border-[#cbd9e6] bg-white hover:border-[#16877f]/70 dark:border-[#243d70] dark:bg-[#0c1a3e] dark:hover:border-[#38e1ff]/60'
+                          ? 'border-[#b94a3b] bg-white/85 hover:border-[#0e8599] dark:border-[#ff8a80] dark:bg-[#061c33]/80'
+                          : 'border-[#cfe3f0] bg-white/80 hover:border-[#0e8599]/70 dark:border-[#1e4a73] dark:bg-[#061c33]/80 dark:hover:border-[#38bdf8]/70'
                     }`}
                   >
                     <input
@@ -909,17 +856,17 @@ export default function RegistrationForm({
                     <span
                       className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
                         selected
-                          ? 'bg-[#16877f] text-white dark:bg-[#38e1ff] dark:text-[#041024]'
-                          : 'bg-[#edf4f8] text-[#174e91] dark:bg-[#142b5d] dark:text-[#9ec5ff]'
+                          ? 'btn-primary text-white'
+                          : 'bg-[#e0f2fe] text-[#0f5da8] dark:bg-[#0c3559] dark:text-[#5eead4]'
                       }`}
                     >
                       <Icon size={18} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-bold text-[#203d5c] dark:text-[#eef4ff]">
+                      <span className="block text-sm font-bold text-[#0f2942] dark:text-[#ebf8ff]">
                         {opt.label}
                       </span>
-                      <span className="block text-xs text-[#5d6e83] dark:text-[#93a7cf]">
+                      <span className="block text-xs text-[#4b6982] dark:text-[#89b4cf]">
                         {subtitle}
                       </span>
                     </span>
@@ -993,7 +940,7 @@ export default function RegistrationForm({
                 onChange={handleFieldChange}
                 maxLength={120}
                 placeholder="Enter Bank QR reference / transaction ID if already paid"
-                className={`${INPUT_BASE_CLASS} border-[#cbd9e6] dark:border-[#243d70]`}
+                className={`${INPUT_BASE_CLASS} border-[#cfe3f0] dark:border-[#1e4a73]`}
               />
             </FormField>
           )}
@@ -1002,13 +949,13 @@ export default function RegistrationForm({
 
       {/* Consent Checkbox */}
       <div>
-        <label className="flex cursor-pointer items-start gap-2.5 text-[0.85rem] text-[#53677f] dark:text-[#c9dbff]">
+        <label className="flex cursor-pointer items-start gap-2.5 text-[0.85rem] text-[#4b6982] dark:text-[#cbe7f7]">
           <input
             type="checkbox"
             name="consent"
             checked={formValues.consent}
             onChange={handleFieldChange}
-            className="mt-1 h-4 w-4 shrink-0 accent-[#176f83] dark:accent-[#38e1ff]"
+            className="mt-1 h-4 w-4 shrink-0 accent-[#0e8599] dark:accent-[#5eead4]"
           />
           <span>
             I agree that the organizing committee may use these details to review and contact me

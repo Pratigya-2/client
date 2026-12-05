@@ -83,8 +83,8 @@ export default function RegisterPage({ onSuccess, onError }) {
 
       {/* Full Embedded Registration Form */}
       <section className="mx-auto max-w-[1200px] px-[5vw] py-4 sm:py-6">
-        <div className="rv liquid-glass overflow-hidden rounded-3xl">
-          <div className="border-b border-white/60 bg-white/40 px-5 py-4 sm:px-7 sm:py-5 dark:border-[#1c4b75]/60 dark:bg-[#05203b]/55">
+        <div className="rv liquid-glass rounded-3xl">
+          <div className="rounded-t-3xl border-b border-white/60 bg-white/40 px-5 py-4 sm:px-7 sm:py-5 dark:border-[#1c4b75]/60 dark:bg-[#05203b]/55">
             <h2 className="font-display text-xl font-bold text-[#0f2942] sm:text-2xl dark:text-[#ebf8ff]">
               {COMPETITION_LABELS[selectedTrack]} · Official Form
             </h2>
