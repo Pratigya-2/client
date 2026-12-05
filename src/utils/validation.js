@@ -1,7 +1,9 @@
 /**
  * Client-side validation rules and payload serialization for PRATIGYA 2.0 registration.
- * Mirrors backend Mongoose constraints so users receive instant field-level feedback.
+ * Mirrors backend SQL validation constraints so users receive instant field-level feedback.
  */
+
+export const PAYMENT_METHODS = ['cash', 'bank_qr'];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_CHAR_REGEX = /^[+\d\s()-]{7,32}$/;
@@ -96,16 +98,22 @@ export function validateRegistrationForm(values) {
     errors.phone = 'Enter a valid mobile number with 7 to 15 digits (e.g. +977 98XXXXXXXX).';
   }
 
-  if (!values.institution.trim()) {
+  const institution = values.institution.trim();
+  if (!institution) {
     errors.institution = 'School or college name is required.';
+  } else if (institution.length < 2) {
+    errors.institution = 'Institution name must be at least 2 characters.';
   }
 
   if (!values.educationLevel) {
     errors.educationLevel = 'Please select your education level.';
   }
 
-  if (!values.location.trim()) {
+  const location = values.location.trim();
+  if (!location) {
     errors.location = 'District or municipality is required.';
+  } else if (location.length < 2) {
+    errors.location = 'District or municipality must be at least 2 characters.';
   }
 
   const teamName = values.teamName.trim();
@@ -113,6 +121,10 @@ export function validateRegistrationForm(values) {
     errors.teamName = 'Team name is required.';
   } else if (teamName.length < 2) {
     errors.teamName = 'Team name must be at least 2 characters.';
+  }
+
+  if ((values.teamMembers || '').length > 2000) {
+    errors.teamMembers = 'Team members list cannot exceed 2000 characters.';
   }
 
   // Competition-specific validation
@@ -161,7 +173,9 @@ export function validateRegistrationForm(values) {
   }
 
   if (!values.paymentMethod) {
-    errors.paymentMethod = 'Please choose your preferred payment method.';
+    errors.paymentMethod = 'Please choose Cash / on-site or Bank QR.';
+  } else if (!PAYMENT_METHODS.includes(values.paymentMethod)) {
+    errors.paymentMethod = 'Invalid payment method selected.';
   }
 
   if (!values.consent) {
@@ -177,8 +191,7 @@ export function validateRegistrationForm(values) {
 export function buildRegistrationPayload(values) {
   const isExhibition = values.competition === 'exhibition';
   const isHackathon = values.competition === 'hackathon';
-  const isDigitalPayment =
-    values.paymentMethod === 'bank_transfer' || values.paymentMethod === 'mobile_wallet';
+  const isBankQrPayment = values.paymentMethod === 'bank_qr';
 
   const trackFields = isExhibition
     ? {
@@ -214,7 +227,7 @@ export function buildRegistrationPayload(values) {
     teamMembers: values.teamMembers,
     ...trackFields,
     paymentMethod: values.paymentMethod,
-    paymentReference: isDigitalPayment ? values.paymentReference.trim() : '',
+    paymentReference: isBankQrPayment ? values.paymentReference.trim() : '',
     consent: Boolean(values.consent),
   };
 }

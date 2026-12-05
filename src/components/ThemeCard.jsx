@@ -9,20 +9,20 @@ export default function ThemeCard({ title, subtitle, description, topics }) {
     <TiltCard
       as="article"
       maxTilt={4}
-      className="rv flex flex-col rounded-3xl border border-[#e0e7ef] bg-white p-5 shadow-[0_8px_28px_rgba(24,49,78,0.045)] hover:border-[#b8d2dc] hover:shadow-[0_16px_36px_rgba(24,49,78,0.09)] sm:p-7 dark:border-[#1f3463] dark:bg-[#08122e]/82 dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] dark:backdrop-blur-md dark:hover:border-[#38e1ff]/45 dark:hover:shadow-[0_22px_52px_rgba(20,80,255,0.28)]"
+      className="rv liquid-glass liquid-glass-hover flex flex-col rounded-3xl p-5 sm:p-7"
     >
       <div className="flex flex-1 flex-col gap-3">
-        <h4 className="font-display text-lg font-bold leading-snug text-[#203d5c] sm:text-xl dark:text-[#eef4ff]">
+        <h4 className="font-display text-lg font-bold leading-snug text-[#0f2942] sm:text-xl dark:text-[#ebf8ff]">
           {title}
         </h4>
-        <p className="text-sm font-bold text-[#174e91] dark:text-[#38e1ff]">{subtitle}</p>
+        <p className="text-sm font-bold text-[#0f5da8] dark:text-[#5eead4]">{subtitle}</p>
         {description && (
-          <p className="text-sm leading-relaxed text-[#5d6e83] dark:text-[#93a7cf]">
+          <p className="text-sm leading-relaxed text-[#4b6982] dark:text-[#89b4cf]">
             {description}
           </p>
         )}
 
-        <ul className="mt-auto space-y-1.5 rounded-2xl border border-[#dce9e9] bg-[#f2f7f8] px-4 py-3.5 text-[0.84rem] text-[#3f5d69] dark:border-[#3b82ff]/25 dark:bg-[#3b82ff]/10 dark:text-[#c9dbff]">
+        <ul className="mt-auto space-y-1.5 rounded-2xl border border-[#cfe3f0]/75 bg-white/55 px-4 py-3.5 text-[0.84rem] text-[#2f4d68] dark:border-[#1c4b75]/75 dark:bg-[#051d36]/65 dark:text-[#cbe7f7]">
           {topics.map((topic) => (
             <li key={topic}>{topic}</li>
           ))}

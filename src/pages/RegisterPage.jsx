@@ -6,7 +6,7 @@ import RegistrationSection from '../components/RegistrationSection.jsx';
 import RegistrationForm from '../components/RegistrationForm.jsx';
 import GuidelinesSection from '../components/GuidelinesSection.jsx';
 import { COMPETITION_LABELS } from '../data/festData.js';
-import { fetchRegistrations } from '../services/registrationApi.js';
+import { lookupRegistrationCode } from '../services/registrationApi.js';
 
 const VALID_TRACKS = ['exhibition', 'hackathon', 'robotics'];
 
@@ -50,10 +50,8 @@ export default function RegisterPage({ onSuccess, onError }) {
 
     setIsLookingUp(true);
     try {
-      const response = await fetchRegistrations({ search: trimmed, limit: 5 });
-      const exactMatch = (response.data || []).find(
-        (item) => item.registrationCode?.toUpperCase() === trimmed
-      );
+      const response = await lookupRegistrationCode(trimmed);
+      const exactMatch = response?.data || null;
       if (!exactMatch) {
         setLookupError(`No registration found matching code "${trimmed}".`);
       } else {
@@ -74,7 +72,7 @@ export default function RegisterPage({ onSuccess, onError }) {
         eyebrow="TEAM REGISTRATION"
         title="Register for PRATIGYA 2.0"
         description="Complete your team entry directly on our platform for Project Exhibition & Model Making, Idea-verse 2026, or Robotics. Registration fee: NPR 2,000."
-        badge="FEE // NPR 2,000"
+        badge="Fee · NPR 2,000"
         currentLabel="Register"
       />
 
@@ -85,12 +83,12 @@ export default function RegisterPage({ onSuccess, onError }) {
 
       {/* Full Embedded Registration Form */}
       <section className="mx-auto max-w-[1200px] px-[5vw] py-4 sm:py-6">
-        <div className="rv overflow-hidden rounded-3xl border border-[#dce5ef] bg-white shadow-[0_14px_44px_rgba(24,49,78,0.06)] dark:border-[#1f3463] dark:bg-[#08122e]/90 dark:shadow-[0_18px_48px_rgba(0,0,0,0.45)]">
-          <div className="border-b border-[#e7edf2] bg-[#f8fbfe] px-5 py-4 sm:px-7 sm:py-5 dark:border-[#1f3463] dark:bg-[#0b193d]/80">
-            <h2 className="font-display text-xl font-bold text-[#203d5c] sm:text-2xl dark:text-[#eef4ff]">
+        <div className="rv liquid-glass overflow-hidden rounded-3xl">
+          <div className="border-b border-white/60 bg-white/40 px-5 py-4 sm:px-7 sm:py-5 dark:border-[#1c4b75]/60 dark:bg-[#05203b]/55">
+            <h2 className="font-display text-xl font-bold text-[#0f2942] sm:text-2xl dark:text-[#ebf8ff]">
               {COMPETITION_LABELS[selectedTrack]} · Official Form
             </h2>
-            <p className="mt-1 text-xs text-[#5d6e83] sm:text-sm dark:text-[#93a7cf]">
+            <p className="mt-1 text-xs text-[#4b6982] sm:text-sm dark:text-[#89b4cf]">
               All submissions are stored for organizing committee verification and assigned a unique tracking code.
             </p>
           </div>
@@ -106,15 +104,15 @@ export default function RegisterPage({ onSuccess, onError }) {
 
       {/* Confirmation Code Status Lookup */}
       <section className="mx-auto max-w-[1200px] px-[5vw] py-10">
-        <div className="rv rounded-3xl border border-[#dce5ef] bg-white p-6 shadow-xs sm:p-8 dark:border-[#1f3463] dark:bg-[#08122e]/85">
+        <div className="rv liquid-glass rounded-3xl p-6 sm:p-8">
           <div className="max-w-xl">
-            <p className="mb-1.5 font-mono text-[11px] font-bold tracking-[0.14em] text-[#16877f] uppercase dark:text-[#38e1ff]">
-              TRACK APPLICATION
+            <p className="mb-1.5 font-mono text-[11px] font-bold tracking-[0.14em] text-[#0e8599] uppercase dark:text-[#5eead4]">
+              Track Application
             </p>
-            <h3 className="font-display text-xl font-bold text-[#203d5c] dark:text-[#eef4ff]">
+            <h3 className="font-display text-xl font-bold text-[#0f2942] dark:text-[#ebf8ff]">
               Check registration status
             </h3>
-            <p className="mt-1 text-sm text-[#5d6e83] dark:text-[#93a7cf]">
+            <p className="mt-1 text-sm text-[#4b6982] dark:text-[#89b4cf]">
               Already submitted your team entry? Enter your confirmation code (e.g.{' '}
               <code className="font-mono text-xs">PRT-EXH-XXXXXX</code>) to verify its committee review status.
             </p>
@@ -130,7 +128,7 @@ export default function RegisterPage({ onSuccess, onError }) {
               onChange={(e) => setLookupCode(e.target.value)}
               placeholder="Enter confirmation code (e.g. PRT-ROB-9F4E2D)"
               aria-label="Registration confirmation code"
-              className="w-full max-w-md rounded-full border border-[#cbd9e6] bg-[#f8fbfe] px-4 py-2.5 font-mono text-sm font-semibold text-[#203d5c] uppercase focus:border-[#16877f] focus:outline-none dark:border-[#243d70] dark:bg-[#0c1a3e] dark:text-[#eef4ff] dark:focus:border-[#38e1ff]"
+              className="w-full max-w-md rounded-full border border-[#cfe3f0] bg-white/85 px-4 py-2.5 font-mono text-sm font-semibold text-[#0f2942] uppercase focus:border-[#0e8599] focus:outline-none focus:ring-2 focus:ring-[#0e8599]/25 dark:border-[#1e4a73] dark:bg-[#061c33]/80 dark:text-[#ebf8ff] dark:focus:border-[#38bdf8]"
             />
             <button
               type="submit"

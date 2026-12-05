@@ -15,6 +15,12 @@ import {
   resolveEffectiveTheme,
   THEME_MODES,
 } from '../src/utils/theme.js';
+import {
+  buildCsvString,
+  buildExcelWorkbookXml,
+  buildTeamMailtoHref,
+  getExcelColumnLetter,
+} from '../src/utils/excelExport.js';
 
 describe('Countdown utilities', () => {
   it('resolves fixed ISO target timestamp without resetting to 60 days on reload', () => {
@@ -80,7 +86,7 @@ describe('Registration form validation & payload builder', () => {
       teamMembers: 'Dipak Saud\nNisha Bohara',
       preferredTheme: 'theme1',
       problemStatement: 'Campus attendance and lab inventory tracking.',
-      techStack: 'React, Node.js, MongoDB',
+      techStack: 'React, Node.js, SQLite',
       paymentMethod: 'cash',
       paymentReference: 'SHOULD-BE-OMITTED',
       consent: true,
@@ -122,17 +128,24 @@ describe('Registration form validation & payload builder', () => {
       roboticsCategory: 'autonomous',
       robotSummary: '8-channel IR PID line follower with STM32F4 controller.',
       demoUrl: 'https://example.com/bot-run',
-      paymentMethod: 'mobile_wallet',
-      paymentReference: 'ESW-44210',
+      paymentMethod: 'bank_qr',
+      paymentReference: 'QR-44210',
     };
 
     assert.deepEqual(validateRegistrationForm(validRobotics), {});
     const payload = buildRegistrationPayload(validRobotics);
     assert.equal(payload.competition, 'robotics');
     assert.equal(payload.robotName, 'Pulse-X Autonomous');
-    assert.equal(payload.paymentReference, 'ESW-44210');
+    assert.equal(payload.paymentMethod, 'bank_qr');
+    assert.equal(payload.paymentReference, 'QR-44210');
     assert.equal(payload.projectTitle, undefined);
     assert.equal(payload.preferredTheme, undefined);
+
+    const legacyPaymentErrors = validateRegistrationForm({
+      ...validRobotics,
+      paymentMethod: 'mobile_wallet',
+    });
+    assert.ok(legacyPaymentErrors.paymentMethod);
   });
 });
 
@@ -147,5 +160,58 @@ describe('Theme utilities', () => {
     assert.equal(resolveEffectiveTheme('dark', 'light'), 'dark');
     assert.equal(resolveEffectiveTheme('system', 'dark'), 'dark');
     assert.equal(resolveEffectiveTheme('system', 'light'), 'light');
+  });
+});
+
+describe('Admin Excel export & mailto utilities', () => {
+  const sampleRecords = [
+    {
+      id: 1,
+      registrationCode: 'PRT-EXH-112233',
+      competition: 'exhibition',
+      status: 'approved',
+      fullName: 'Aarav Bist',
+      email: 'aarav@fwu.edu.np',
+      phone: '+977 9848012345',
+      institution: 'School of Engineering, FWU',
+      educationLevel: 'undergraduate',
+      location: 'Mahendranagar',
+      teamName: '=HACK_FORMULA',
+      teamMembers: ['Sita Joshi', 'Ramesh Thapa'],
+      theme: 'theme1',
+      projectTitle: 'Smart Hydro Microgrid',
+      projectArea: 'iot',
+      projectSummary: 'Microgrid load balancer.',
+      paymentMethod: 'bank_qr',
+      paymentReference: 'QR-9910',
+      consent: true,
+      createdAt: '2026-12-05T03:00:00.000Z',
+      updatedAt: '2026-12-05T03:10:00.000Z',
+    },
+  ];
+
+  it('converts column indexes to Excel letters (A..AC)', () => {
+    assert.equal(getExcelColumnLetter(0), 'A');
+    assert.equal(getExcelColumnLetter(25), 'Z');
+    assert.equal(getExcelColumnLetter(26), 'AA');
+    assert.equal(getExcelColumnLetter(28), 'AC');
+  });
+
+  it('neutralizes formula prefixes in CSV output and generates valid SpreadsheetML XML', () => {
+    const csv = buildCsvString(sampleRecords);
+    assert.ok(csv.startsWith('\uFEFFID,Registration Code,'));
+    assert.ok(csv.includes("'=HACK_FORMULA"));
+
+    const xml = buildExcelWorkbookXml(sampleRecords);
+    assert.ok(xml.includes('<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"'));
+    assert.ok(xml.includes('<Data ss:Type="String">PRT-EXH-112233</Data>'));
+    assert.ok(xml.includes('<Data ss:Type="Number">1</Data>'));
+  });
+
+  it('builds a pre-filled mailto URI targeting the team leader email', () => {
+    const mailto = buildTeamMailtoHref(sampleRecords[0]);
+    assert.ok(mailto.startsWith('mailto:aarav@fwu.edu.np?subject='));
+    assert.ok(mailto.includes('PRT-EXH-112233'));
+    assert.ok(mailto.includes('Approved'));
   });
 });

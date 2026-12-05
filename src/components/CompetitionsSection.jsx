@@ -18,12 +18,12 @@ export function CompetitionArtwork({ type }) {
       >
         <defs>
           <linearGradient id="compGradA" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#3b82ff" />
-            <stop offset="100%" stopColor="#38e1ff" />
+            <stop offset="0%" stopColor="#38bdf8" />
+            <stop offset="100%" stopColor="#5eead4" />
           </linearGradient>
           <linearGradient id="compGradB" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#0d2158" />
-            <stop offset="100%" stopColor="#050f33" />
+            <stop offset="0%" stopColor="#0a3154" />
+            <stop offset="100%" stopColor="#04192e" />
           </linearGradient>
         </defs>
         <rect width="400" height="220" fill="url(#compGradB)" />
@@ -62,12 +62,12 @@ export function CompetitionArtwork({ type }) {
       >
         <defs>
           <linearGradient id="roboGradA" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#3b82ff" />
-            <stop offset="100%" stopColor="#38e1ff" />
+            <stop offset="0%" stopColor="#38bdf8" />
+            <stop offset="100%" stopColor="#5eead4" />
           </linearGradient>
           <linearGradient id="roboGradB" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#0d2158" />
-            <stop offset="100%" stopColor="#050f33" />
+            <stop offset="0%" stopColor="#0a3154" />
+            <stop offset="100%" stopColor="#04192e" />
           </linearGradient>
         </defs>
         <rect width="400" height="220" fill="url(#roboGradB)" />
@@ -135,12 +135,12 @@ export function CompetitionArtwork({ type }) {
     >
       <defs>
         <linearGradient id="ideaGradA" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#3b82ff" />
-          <stop offset="100%" stopColor="#38e1ff" />
+          <stop offset="0%" stopColor="#38bdf8" />
+          <stop offset="100%" stopColor="#5eead4" />
         </linearGradient>
         <linearGradient id="ideaGradB" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#0d2158" />
-          <stop offset="100%" stopColor="#050f33" />
+          <stop offset="0%" stopColor="#0a3154" />
+          <stop offset="100%" stopColor="#04192e" />
         </linearGradient>
       </defs>
       <rect width="400" height="220" fill="url(#ideaGradB)" />
@@ -205,28 +205,28 @@ export default function CompetitionsSection({ onRegister, showThemeLinks = false
             key={comp.id}
             as="article"
             maxTilt={4.5}
-            className="rv group flex flex-col overflow-hidden rounded-3xl border border-[#e0e7ef] bg-white shadow-[0_8px_28px_rgba(24,49,78,0.045)] hover:border-[#b8d2dc] hover:shadow-[0_16px_36px_rgba(24,49,78,0.09)] dark:border-[#1f3463] dark:bg-[#08122e]/82 dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] dark:backdrop-blur-md dark:hover:border-[#38e1ff]/45 dark:hover:shadow-[0_22px_52px_rgba(20,80,255,0.28)]"
+            className="rv group liquid-glass liquid-glass-hover flex flex-col overflow-hidden rounded-3xl"
           >
-            <div className="overflow-hidden border-b border-[#e0e7ef] dark:border-[#1f3463]">
+            <div className="overflow-hidden border-b border-white/60 dark:border-[#1c4b75]/70">
               <CompetitionArtwork type={comp.artworkType} />
             </div>
 
             <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
-              <h4 className="font-display text-xl font-bold text-[#203d5c] dark:text-[#eef4ff]">
+              <h4 className="font-display text-xl font-bold text-[#0f2942] dark:text-[#ebf8ff]">
                 {comp.title}
               </h4>
-              <p className="text-[0.92rem] leading-relaxed text-[#5d6e83] dark:text-[#93a7cf]">
+              <p className="text-[0.92rem] leading-relaxed text-[#4b6982] dark:text-[#89b4cf]">
                 {comp.description}
               </p>
 
-              <ul className="my-1 space-y-1.5 rounded-2xl border border-[#dce9e9] bg-[#f2f7f8] px-4 py-3.5 text-[0.83rem] text-[#3f5d69] dark:border-[#3b82ff]/25 dark:bg-[#3b82ff]/10 dark:text-[#c9dbff]">
+              <ul className="my-1 space-y-1.5 rounded-2xl border border-[#cfe3f0]/75 bg-white/55 px-4 py-3.5 text-[0.83rem] text-[#2f4d68] dark:border-[#1c4b75]/75 dark:bg-[#051d36]/65 dark:text-[#cbe7f7]">
                 {comp.bullets.map((bullet) => {
                   const [prefix, announcement] = bullet.split('To be announced');
                   return (
                     <li key={bullet}>
                       {prefix}
                       {announcement !== undefined && (
-                        <span className="font-semibold text-[#65798b] dark:text-[#38e1ff]">
+                        <span className="font-semibold text-[#0e8599] dark:text-[#5eead4]">
                           To be announced
                         </span>
                       )}
@@ -235,19 +235,19 @@ export default function CompetitionsSection({ onRegister, showThemeLinks = false
                 })}
               </ul>
 
-              <div className="mt-auto flex flex-col gap-2 pt-1">
+              <div className="mt-auto flex flex-col gap-2.5 pt-2">
                 {onRegister ? (
                   <button
                     type="button"
                     onClick={() => onRegister(comp.id)}
-                    className="btn-primary min-h-[46px] w-full cursor-pointer rounded-full px-5 py-3 text-[0.9rem] font-bold text-white"
+                    className="btn-primary h-11 w-full cursor-pointer rounded-full px-5 text-sm font-bold text-white"
                   >
                     {comp.ctaLabel}
                   </button>
                 ) : (
                   <Link
                     to={`/register?track=${comp.id}`}
-                    className="btn-primary inline-flex min-h-[46px] w-full items-center justify-center rounded-full px-5 py-3 text-[0.9rem] font-bold text-white"
+                    className="btn-primary inline-flex h-11 w-full items-center justify-center rounded-full px-5 text-sm font-bold text-white"
                   >
                     {comp.ctaLabel}
                   </Link>
@@ -256,7 +256,7 @@ export default function CompetitionsSection({ onRegister, showThemeLinks = false
                 {showThemeLinks && (
                   <Link
                     to={`/competitions?track=${comp.id}`}
-                    className="inline-flex min-h-[40px] w-full items-center justify-center rounded-full border border-[#cbd9e6] bg-white px-4 py-2 text-xs font-bold text-[#21486f] transition-colors hover:border-[#16877f] dark:border-[#2a457a] dark:bg-[#0c1b42] dark:text-[#dbe8ff] dark:hover:border-[#38e1ff]"
+                    className="btn-glass inline-flex h-10 w-full items-center justify-center rounded-full px-4 text-xs font-bold"
                   >
                     Explore themes
                   </Link>

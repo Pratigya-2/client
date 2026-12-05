@@ -7,9 +7,9 @@ export default function Toast({ toast, onDismiss }) {
   if (!toast.visible) return null;
 
   const styleByType = {
-    success: 'border-[#16877f] bg-[#0e2d2c] text-[#dffaf5]',
-    error: 'border-[#b94a3b] bg-[#361515] text-[#ffe8e6]',
-    info: 'border-[#174e91] bg-[#0d2240] text-[#e8f1ff]',
+    success: 'border-[#5eead4]/50 bg-[#062833]/92 text-[#dffaf5] backdrop-blur-xl',
+    error: 'border-[#fca5a5]/50 bg-[#36151a]/92 text-[#ffe8e6] backdrop-blur-xl',
+    info: 'border-[#38bdf8]/50 bg-[#062038]/92 text-[#e8f6ff] backdrop-blur-xl',
   };
 
   const Icon =

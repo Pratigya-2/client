@@ -24,19 +24,19 @@ export default function RegistrationSection({ onRegister, activeCompetition }) {
 
   return (
     <section id="register" className="mx-auto max-w-[1200px] px-[5vw] py-10 sm:py-14">
-      <div className="rv grid grid-cols-1 gap-5 rounded-3xl border border-[#e0e7ef] bg-white p-3.5 shadow-[0_8px_28px_rgba(24,49,78,0.045)] sm:p-4 lg:grid-cols-[0.9fr_1.3fr] dark:border-[#1f3463] dark:bg-[#08122e]/85 dark:shadow-[0_14px_42px_rgba(0,0,0,0.45)]">
-        <div className="rounded-2xl border border-[#e1e9ef] bg-gradient-to-br from-[#edf4f8] to-[#f6f9fb] p-6 sm:p-8 dark:border-[#264278] dark:from-[#3b82ff]/25 dark:to-[#3b82ff]/5">
-          <h3 className="font-display mb-3 text-[clamp(1.65rem,3.6vw,2.5rem)] leading-[1.12] font-bold text-[#193b5d] dark:text-[#eef4ff]">
+      <div className="rv liquid-glass grid grid-cols-1 gap-5 rounded-3xl p-3.5 sm:p-4 lg:grid-cols-[0.9fr_1.3fr]">
+        <div className="rounded-2xl border border-[#cfe3f0]/80 bg-gradient-to-br from-[#e4f3fb]/85 to-[#ecf9f8]/80 p-6 sm:p-8 dark:border-[#1e4a73] dark:from-[#082d4d]/85 dark:to-[#06223b]/85">
+          <h3 className="font-display mb-3 text-[clamp(1.65rem,3.6vw,2.5rem)] leading-[1.12] font-bold text-[#0f2942] dark:text-[#ebf8ff]">
             Take the next step
           </h3>
-          <p className="mb-3 text-[0.94rem] leading-relaxed text-[#53677f] dark:text-[#c9dbff]">
+          <p className="mb-3 text-[0.94rem] leading-relaxed text-[#4b6982] dark:text-[#cbe7f7]">
             Complete the event-specific online form directly on our website. The registration
-            fee is <strong className="text-[#203d5c] dark:text-white">NPR 2,000</strong>; payment
-            and QR instructions will be published shortly.
+            fee is <strong className="text-[#0f2942] dark:text-white">NPR 2,000</strong> —
+            payable via Cash / on-site or the Bank QR displayed inside the form.
           </p>
-          <p className="text-[0.91rem] text-[#53677f] dark:text-[#c9dbff]">
+          <p className="text-[0.91rem] text-[#4b6982] dark:text-[#cbe7f7]">
             Registration status:{' '}
-            <span className="font-semibold text-[#16877f] dark:text-[#38e1ff]">
+            <span className="font-semibold text-[#0e8599] dark:text-[#5eead4]">
               Submissions accepted for committee review
             </span>
           </p>
@@ -48,24 +48,24 @@ export default function RegistrationSection({ onRegister, activeCompetition }) {
             return (
               <div
                 key={track.id}
-                className={`flex flex-col items-stretch justify-between gap-4 px-3 py-5 transition-colors hover:bg-[#f5f9fb] sm:flex-row sm:items-center sm:px-6 sm:py-5 dark:hover:bg-[#3b82ff]/10 ${
+                className={`flex flex-col items-stretch justify-between gap-4 px-3 py-5 transition-colors hover:bg-white/55 sm:flex-row sm:items-center sm:px-6 sm:py-5 dark:hover:bg-[#0b3152]/55 ${
                   idx < tracks.length - 1
-                    ? 'border-b border-[#e7edf2] dark:border-[#1f3463]'
+                    ? 'border-b border-[#cfe3f0]/75 dark:border-[#1c4b75]/75'
                     : 'rounded-b-2xl'
-                } ${isSelected ? 'bg-[#f4f8fb] dark:bg-[#3b82ff]/12' : ''}`}
+                } ${isSelected ? 'bg-[#e0f2fe]/60 dark:bg-[#0c3559]/60' : ''}`}
               >
                 <div>
-                  <h4 className="font-display text-[1.06rem] font-bold text-[#203d5c] sm:text-[1.12rem] dark:text-[#eef4ff]">
+                  <h4 className="font-display text-[1.06rem] font-bold text-[#0f2942] sm:text-[1.12rem] dark:text-[#ebf8ff]">
                     {track.title}
                   </h4>
-                  <p className="mt-1 text-[0.86rem] text-[#5d6e83] dark:text-[#93a7cf]">
+                  <p className="mt-1 text-[0.86rem] text-[#4b6982] dark:text-[#89b4cf]">
                     {track.description}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onRegister(track.id)}
-                  className="btn-primary min-h-[44px] shrink-0 cursor-pointer rounded-full px-6 py-2.5 text-[0.9rem] font-bold text-white"
+                  className="btn-primary h-11 shrink-0 cursor-pointer rounded-full px-6 text-sm font-bold text-white"
                 >
                   {isSelected ? 'Selected track' : 'Select track'}
                 </button>

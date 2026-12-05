@@ -72,27 +72,27 @@ export default function HomePage({ onOpenRegistration }) {
               <TiltCard
                 key={card.to}
                 maxTilt={5}
-                className="group flex flex-col rounded-3xl border border-[#e0e7ef] bg-white p-6 shadow-[0_8px_28px_rgba(24,49,78,0.045)] hover:border-[#b8d2dc] hover:shadow-[0_16px_36px_rgba(24,49,78,0.09)] dark:border-[#1f3463] dark:bg-[#08122e]/82 dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] dark:hover:border-[#38e1ff]/45"
+                className="group liquid-glass liquid-glass-hover flex flex-col rounded-3xl p-6"
               >
                 <div className="mb-4 flex items-center justify-between gap-2">
-                  <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#edf4f8] text-[#174e91] dark:bg-[#102652] dark:text-[#38e1ff]">
+                  <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#e0f2fe]/85 text-[#0f5da8] dark:bg-[#0c3559]/85 dark:text-[#5eead4]">
                     <Icon size={18} />
                   </span>
-                  <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#5d6e83] uppercase dark:text-[#93a7cf]">
+                  <span className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#4b6982] uppercase dark:text-[#89b4cf]">
                     {card.tag}
                   </span>
                 </div>
 
-                <h4 className="font-display mb-2 text-lg font-bold text-[#203d5c] dark:text-[#eef4ff]">
+                <h4 className="font-display mb-2 text-lg font-bold text-[#0f2942] dark:text-[#ebf8ff]">
                   {card.title}
                 </h4>
-                <p className="mb-5 text-[0.88rem] leading-relaxed text-[#5d6e83] dark:text-[#93a7cf]">
+                <p className="mb-5 text-[0.88rem] leading-relaxed text-[#4b6982] dark:text-[#89b4cf]">
                   {card.description}
                 </p>
 
                 <Link
                   to={card.to}
-                  className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-[#174e91] transition-colors group-hover:text-[#16877f] dark:text-[#38e1ff] dark:group-hover:text-white"
+                  className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-[#0f5da8] transition-colors group-hover:text-[#0e8599] dark:text-[#5eead4] dark:group-hover:text-white"
                 >
                   Open page <ArrowRight size={15} />
                 </Link>

@@ -87,7 +87,7 @@ export default function GallerySection() {
               type="button"
               onClick={(e) => openLightbox(index, e.currentTarget)}
               aria-label={`View ${photo.title}`}
-              className="gallery-tile group relative cursor-pointer overflow-hidden rounded-[13px] bg-[#e9edf4] text-left isolate dark:border dark:border-[#1f3463] dark:bg-[#0b193d]"
+              className="gallery-tile group relative cursor-pointer overflow-hidden rounded-2xl bg-[#e0f0f8] text-left isolate dark:border dark:border-[#1c4b75]/80 dark:bg-[#051d36]"
             >
               <img
                 src={photo.src}
@@ -122,7 +122,7 @@ export default function GallerySection() {
           ))}
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#828c9c]/25 pt-4 text-[10px] font-bold tracking-wider text-[#707f91] sm:text-[11px] dark:border-[#1f3463] dark:text-[#93a7cf]">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#cfe3f0]/75 pt-4 text-[10px] font-bold tracking-wider text-[#4b6982] sm:text-[11px] dark:border-[#1c4b75]/75 dark:text-[#89b4cf]">
           <span>PRATIGYA SEASON 1 · 2079</span>
           <span>Captured moments. Lasting memories.</span>
         </div>

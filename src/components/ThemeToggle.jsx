@@ -55,7 +55,7 @@ export default function ThemeToggle({
       <div
         role="radiogroup"
         aria-label="Appearance theme"
-        className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#dce5ef] bg-[#f4f7fb] p-1.5 dark:border-[#243b6b] dark:bg-[#081330]"
+        className="liquid-glass grid grid-cols-3 gap-1.5 rounded-2xl p-1.5"
       >
         {THEME_OPTIONS.map((option) => {
           const Icon = option.icon;
@@ -69,8 +69,8 @@ export default function ThemeToggle({
               onClick={() => onChangeTheme(option.id)}
               className={`flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-all ${
                 isSelected
-                  ? 'bg-white text-[#174e91] shadow-xs dark:bg-[#17336b] dark:text-[#38e1ff]'
-                  : 'text-[#53677f] hover:text-[#172b46] dark:text-[#93a7cf] dark:hover:text-white'
+                  ? 'btn-primary text-white shadow-xs'
+                  : 'text-[#4b6982] hover:bg-white/60 hover:text-[#0f2942] dark:text-[#89b4cf] dark:hover:bg-[#0b3152]/70 dark:hover:text-white'
               }`}
             >
               <Icon size={15} className="shrink-0" />
@@ -90,7 +90,7 @@ export default function ThemeToggle({
         aria-expanded={open}
         aria-label={`Theme mode: ${activeOption.label}. Open theme menu`}
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#d7e2eb] bg-[#f4f7fb] px-3 text-xs font-bold text-[#234762] transition-colors hover:border-[#16877f] hover:text-[#174e91] dark:border-[#264278] dark:bg-[#0b193d] dark:text-[#c7d9ff] dark:hover:border-[#38e1ff] dark:hover:text-[#38e1ff]"
+        className="btn-glass inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-bold"
       >
         <ActiveIcon size={15} className="shrink-0" />
         <span className="hidden sm:inline">{activeOption.label}</span>
@@ -106,7 +106,7 @@ export default function ThemeToggle({
         <div
           role="menu"
           aria-label="Choose color theme"
-          className="absolute right-0 z-50 mt-2.5 w-48 overflow-hidden rounded-2xl border border-[#dce5ef] bg-white p-1.5 shadow-[0_16px_42px_rgba(24,49,78,0.16)] dark:border-[#28457d] dark:bg-[#081536] dark:shadow-[0_18px_50px_rgba(0,0,0,0.65)]"
+          className="liquid-glass absolute right-0 z-50 mt-2.5 w-48 overflow-hidden rounded-2xl bg-white/90 p-1.5 shadow-[0_18px_46px_rgba(15,75,122,0.18)] dark:bg-[#061e36]/92 dark:shadow-[0_20px_54px_rgba(1,10,22,0.72)]"
         >
           {THEME_OPTIONS.map((option) => {
             const Icon = option.icon;
@@ -130,8 +130,8 @@ export default function ThemeToggle({
                 }}
                 className={`flex min-h-[42px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors ${
                   isSelected
-                    ? 'bg-[#edf4f8] text-[#174e91] dark:bg-[#132b61] dark:text-[#38e1ff]'
-                    : 'text-[#29445f] hover:bg-[#f4f7fb] dark:text-[#c9dbff] dark:hover:bg-[#0f224f]'
+                    ? 'bg-[#e0f2fe] text-[#0f5da8] dark:bg-[#0c3559] dark:text-[#5eead4]'
+                    : 'text-[#29445f] hover:bg-white/70 dark:text-[#c9dbff] dark:hover:bg-[#0a2c4a]/80'
                 }`}
               >
                 <span className="flex items-center gap-2.5">

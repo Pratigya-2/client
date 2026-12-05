@@ -14,7 +14,7 @@ export default function ProgrammePage() {
         eyebrow="NATIONAL PROGRAMME"
         title="Programme, Schedule & Guidelines"
         description="Structured across three core phases — Panel Discussion, Main Events, and the Grand Closing Ceremony — designed for technical excellence and nationwide collaboration."
-        badge="STRUCTURE // 3 PHASES"
+        badge="Structure · 3 Phases"
         currentLabel="Programme"
       />
 
